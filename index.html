@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horaires Extras Barrière — par Laurent Rombaux</title>
+    <style>
+        :root {
+            --or: #A57B1B;
+            --or-clair: #F4B687;
+            --bordeaux: #811222;
+            --noir: #0D0F14;
+            --noir-carte: #1A1D28;
+            --gris-texte: #B0B3B8;
+            --blanc: #FFFFFF;
+            --bordure: rgba(165, 123, 27, 0.3);
+            --succes: #2e7d32;
+            --erreur: #c62828;
+            --nuit: #87A9FF;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--noir);
+            color: var(--blanc);
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            line-height: 1.6;
+        }
+        header {
+            background: linear-gradient(135deg, var(--noir) 0%, #1a1a1a 100%);
+            border-bottom: 2px solid var(--or);
+            padding: 1.5rem 2rem;
+            display: flex; align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap; gap: 1rem;
+        }
+        .logo { display: flex; align-items: center; gap: 0.75rem; }
+        .logo-b {
+            width: 48px; height: 48px;
+            background: var(--or); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem; font-weight: 800;
+            color: var(--noir); font-family: Georgia, serif;
+            position: relative; flex-shrink: 0;
+        }
+        .logo-b::after {
+            content: '✦'; position: absolute; top: -4px; right: -4px;
+            font-size: 1rem; color: var(--or-clair);
+        }
+        .logo-texte { display: flex; flex-direction: column; gap: 0.1rem; }
+        .logo h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: 0.5px; line-height: 1.2; }
+        .logo h1 span { color: var(--or); }
+        .signature {
+            font-size: 0.82rem; font-style: italic;
+            color: var(--or-clair); letter-spacing: 1px;
+            opacity: 0.9; display: flex; align-items: center;
+            gap: 0.45rem; margin-top: 0.15rem;
+        }
+        .signature::before, .signature::after {
+            content: ''; display: inline-block;
+            width: 18px; height: 1px;
+        }
+        .signature::before { background: linear-gradient(90deg, transparent, var(--or)); }
+        .signature::after  { background: linear-gradient(90deg, var(--or), transparent); }
+        nav {
+            display: flex; gap: 0.5rem;
+            background: var(--noir-carte);
+            padding: 0.35rem; border-radius: 12px;
+            border: 1px solid var(--bordure);
+        }
+        nav button {
+            background: transparent; border: none;
+            color: var(--gris-texte);
+            padding: 0.6rem 1.4rem;
+            border-radius: 8px;
+            font-size: 0.95rem; font-weight: 600;
+            cursor: pointer; transition: all 0.25s ease;
+        }
+        nav button.active { background: var(--or); color: var(--noir); font-weight: 700; }
+        nav button:hover:not(.active) { color: var(--blanc); }
+        main {
+            flex: 1; max-width: 1100px;
+            margin: 0 auto; padding: 2rem 1.5rem; width: 100%;
+        }
+        .page { display: none; }
+        .page.active { display: block; }
+        .card {
+            background: var(--noir-carte);
+            border: 1px solid var(--bordure);
+            border-radius: 16px;
+            padding: 1.75rem; margin-bottom: 1.5rem;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+        .card h2 {
+            font-size: 1.2rem; font-weight: 700;
+            color: var(--or);
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--bordure);
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .card h2::before { content: '◆'; font-size: 0.8rem; color: var(--or-clair); }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 1.25rem; margin-bottom: 1.25rem;
+        }
+        .form-grid.plage {
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            margin-top: 1rem; padding-top: 1rem;
+            border-top: 1px dashed rgba(165,123,27,0.2);
+            align-items: end;
+        }
+        .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+        .form-group label {
+            font-size: 0.85rem; font-weight: 600;
+            color: var(--gris-texte);
+            text-transform: uppercase; letter-spacing: 0.5px;
+            display: flex; align-items: center; gap: 0.4rem;
+        }
+        .form-group input, .form-group select {
+            background: var(--noir);
+            border: 1px solid var(--bordure);
+            border-radius: 10px;
+            padding: 0.7rem 0.9rem;
+            color: var(--blanc);
+            font-size: 1rem; font-family: inherit;
+            transition: border-color 0.2s; width: 100%;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none; border-color: var(--or);
+            box-shadow: 0 0 0 2px rgba(165,123,27,0.2);
+        }
+        .form-group input[type="time"], .form-group input[type="date"] { color-scheme: dark; }
+        .checkbox-group { display: flex; align-items: center; gap: 0.65rem; padding: 0.7rem 0; }
+        .checkbox-group input[type="checkbox"] {
+            width: 20px; height: 20px;
+            accent-color: var(--or); cursor: pointer;
+            flex-shrink: 0;
+        }
+        .checkbox-group label { font-size: 0.9rem; cursor: pointer; text-transform: none; letter-spacing: 0; }
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.75rem;
+            border-radius: 10px;
+            font-size: 0.95rem; font-weight: 700;
+            font-family: inherit; cursor: pointer;
+            transition: all 0.2s ease; border: none;
+            letter-spacing: 0.3px;
+        }
+        .btn-or { background: var(--or); color: var(--noir); }
+        .btn-or:hover { background: #c99a2e; transform: translateY(-1px); }
+        .btn-contour { background: transparent; color: var(--or); border: 1.5px solid var(--or); }
+        .btn-contour:hover { background: rgba(165,123,27,0.1); }
+        .btn-danger { background: transparent; color: var(--erreur); border: 1.5px solid var(--erreur); }
+        .btn-danger:hover { background: rgba(198,40,40,0.1); }
+        .btn-sm { padding: 0.4rem 0.9rem; font-size: 0.8rem; }
+        .btn-icon { padding: 0.5rem 0.7rem; font-size: 1rem; line-height: 1; min-width: 38px; }
+        .saisie-item {
+            background: var(--noir);
+            border: 1px solid var(--bordure);
+            border-radius: 12px;
+            padding: 1rem 1.25rem; margin-bottom: 0.75rem;
+            display: flex; flex-wrap: wrap;
+            align-items: center; justify-content: space-between; gap: 0.75rem;
+        }
+        .saisie-item .heures { font-size: 1.1rem; font-weight: 700; color: var(--or-clair); }
+        .saisie-item .taux-badge {
+            font-size: 0.75rem; font-weight: 700;
+            background: rgba(165,123,27,0.15);
+            color: var(--or);
+            padding: 0.15rem 0.55rem;
+            border-radius: 20px;
+            border: 1px solid var(--bordure);
+            margin-left: 0.5rem;
+        }
+        .saisie-item .detail {
+            font-size: 0.85rem; color: var(--gris-texte);
+            display: flex; align-items: center; gap: 0.6rem;
+        }
+        .saisie-item .badge-pause {
+            font-size: 0.75rem;
+            background: rgba(165,123,27,0.2);
+            color: var(--or-clair);
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px; border: 1px solid var(--bordure);
+            margin-left: 0.5rem;
+        }
+        .badge-j1 {
+            font-size: 0.7rem;
+            font-weight: 700;
+            background: rgba(244,182,135,0.15);
+            color: var(--or-clair);
+            padding: 0.08rem 0.4rem;
+            border-radius: 8px;
+            border: 1px solid rgba(244,182,135,0.5);
+            margin-left: 0.35rem;
+            vertical-align: middle;
+            white-space: nowrap;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+        .badge-nuit {
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: rgba(135,169,255,0.15);
+            color: var(--nuit);
+            padding: 0.12rem 0.5rem;
+            border-radius: 20px;
+            border: 1px solid rgba(135,169,255,0.4);
+            margin-left: 0.4rem;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+        .saisie-total {
+            margin-top: 1rem; padding-top: 1rem;
+            border-top: 1px solid var(--bordure);
+            display: flex; justify-content: space-between;
+            align-items: center; flex-wrap: wrap;
+            gap: 0.75rem; font-weight: 700;
+        }
+        .message {
+            padding: 0.75rem 1rem;
+            border-radius: 10px; font-size: 0.9rem;
+            margin-top: 0.75rem; display: none;
+        }
+        .message.succes { display: block; background: rgba(46,125,50,0.15); color: #81c784; border: 1px solid rgba(46,125,50,0.4); }
+        .message.erreur { display: block; background: rgba(198,40,40,0.15); color: #e57373; border: 1px solid rgba(198,40,40,0.4); }
+        .message.info   { display: block; background: rgba(165,123,27,0.15); color: var(--or-clair); border: 1px solid var(--bordure); }
+        .table-wrapper { overflow-x: auto; border-radius: 12px; border: 1px solid var(--bordure); }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        thead { background: rgba(165,123,27,0.15); }
+        th {
+            padding: 0.85rem 1rem; text-align: left;
+            font-weight: 700; color: var(--or);
+            font-size: 0.8rem; text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--bordure);
+            white-space: nowrap;
+        }
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            vertical-align: top;
+        }
+        tbody tr:hover { background: rgba(165,123,27,0.05); }
+        tbody tr:last-child td { border-bottom: none; }
+        .total-row { background: rgba(165,123,27,0.1); font-weight: 700; }
+        .total-row td { color: var(--or-clair); border-top: 2px solid var(--or); }
+        .montant-net { color: #81c784; font-weight: 600; }
+        .montant-brut { color: var(--gris-texte); }
+        .ligne-plage { font-size: 0.82rem; line-height: 1.6; }
+        .ligne-taux  { font-size: 0.82rem; line-height: 1.6; color: var(--or-clair); font-weight: 600; }
+        .resume-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem; margin-bottom: 1.5rem;
+        }
+        .resume-item {
+            background: var(--noir);
+            border: 1px solid var(--bordure);
+            border-radius: 12px;
+            padding: 1.25rem; text-align: center;
+        }
+        .resume-item .label {
+            font-size: 0.8rem; color: var(--gris-texte);
+            text-transform: uppercase; letter-spacing: 0.5px;
+            margin-bottom: 0.4rem;
+        }
+        .resume-item .valeur { font-size: 1.6rem; font-weight: 800; color: var(--or); }
+        .resume-item .valeur.net { color: #81c784; }
+        .resume-item .sous-info {
+            font-size: 0.72rem;
+            color: var(--gris-texte);
+            margin-top: 0.3rem;
+            font-style: italic;
+        }
+        .resume-item .sous-info .nuit-color { color: var(--nuit); font-style: normal; font-weight: 600; }
+        .selecteur-mois {
+            display: flex; align-items: center;
+            gap: 0.75rem; margin-bottom: 1.5rem; flex-wrap: wrap;
+        }
+        .selecteur-mois label { font-size: 0.9rem; font-weight: 600; color: var(--gris-texte); }
+        .selecteur-mois input[type="month"] {
+            background: var(--noir);
+            border: 1px solid var(--bordure);
+            border-radius: 10px; padding: 0.6rem 1rem;
+            color: var(--blanc); font-size: 1rem;
+            font-family: inherit; color-scheme: dark;
+        }
+        .toolbar { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
+        @media (max-width: 600px) {
+            header { flex-direction: column; align-items: flex-start; }
+            nav { width: 100%; }
+            nav button { flex: 1; text-align: center; }
+            main { padding: 1rem; }
+            .card { padding: 1.25rem; }
+            .resume-item .valeur { font-size: 1.3rem; }
+        }
+        .page.active { animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .auto-save {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            font-size: 0.8rem; color: var(--gris-texte);
+            margin-left: 0.5rem;
+        }
+        .auto-save .dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: #81c784;
+            box-shadow: 0 0 6px rgba(129,199,132,0.6);
+            transition: all 0.3s;
+        }
+        .auto-save.saving .dot { background: var(--or); box-shadow: 0 0 8px var(--or); }
+        .banner-warn {
+            background: rgba(198,40,40,0.15); color: #e57373;
+            border: 1px solid rgba(198,40,40,0.5);
+            padding: 0.75rem 1rem; border-radius: 10px;
+            margin-bottom: 1rem; font-size: 0.9rem;
+        }
+        footer {
+            text-align: center; padding: 1.5rem 1rem 1rem;
+            font-size: 0.78rem; color: var(--gris-texte);
+            border-top: 1px solid var(--bordure);
+            margin-top: 2rem; letter-spacing: 0.5px;
+        }
+        footer strong { color: var(--or-clair); font-weight: 600; }
+        footer .mention-estime {
+            display: block; margin-top: 0.4rem;
+            font-size: 0.72rem; opacity: 0.7; font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <div class="logo-b">B</div>
+        <div class="logo-texte">
+            <h1>Horaires <span>Extras</span> Barrière</h1>
+            <p class="signature">par Laurent Rombaux</p>
+        </div>
+    </div>
+    <nav>
+        <button id="nav-saisie" class="active" onclick="changerPage('saisie')">Saisie journalière</button>
+        <button id="nav-recap" onclick="changerPage('recap')">Récap mensuel</button>
+    </nav>
+</header>
+
+<main>
+    <div id="zone-warning"></div>
+
+    <!-- ==================== PAGE 1 : SAISIE ==================== -->
+    <section id="page-saisie" class="page active">
+        <div class="card">
+            <h2>Saisie journalière</h2>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="date-jour">Date du jour</label>
+                    <input type="date" id="date-jour">
+                </div>
+            </div>
+
+            <div id="plages-container"></div>
+
+            <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center; margin-top:1rem;">
+                <button class="btn btn-contour" id="btn-ajouter-plage" onclick="ajouterPlage()">+ Ajouter une plage horaire</button>
+                <button class="btn btn-or" onclick="enregistrerJour()">Enregistrer la journée</button>
+                <span class="auto-save" id="auto-save-indicator">
+                    <span class="dot"></span><span>Sauvegarde auto</span>
+                </span>
+            </div>
+
+            <div id="message-saisie" class="message"></div>
+        </div>
+
+        <div class="card">
+            <h2>Saisies enregistrées pour cette date</h2>
+            <div id="saisies-du-jour">
+                <p style="color:var(--gris-texte); font-size:0.9rem;">Aucune saisie pour cette date.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== PAGE 2 : RÉCAP MENSUEL ==================== -->
+    <section id="page-recap" class="page">
+        <div class="card">
+            <h2>Récapitulatif mensuel</h2>
+            <div class="selecteur-mois">
+                <label for="mois-recap">Mois :</label>
+                <input type="month" id="mois-recap" onchange="afficherRecap()">
+            </div>
+
+            <div class="resume-grid" id="resume-mensuel">
+                <div class="resume-item">
+                    <div class="label">Heures totales</div>
+                    <div class="valeur" id="total-heures">0h</div>
+                    <div class="sous-info" id="total-nuit">dont <span class="nuit-color">0,00 h</span> nuit</div>
+                </div>
+                <div class="resume-item">
+                    <div class="label">Brut total</div>
+                    <div class="valeur" id="total-brut">0,00 €</div>
+                </div>
+                <div class="resume-item">
+                    <div class="label">Net estimé</div>
+                    <div class="valeur net" id="total-net">0,00 €</div>
+                </div>
+                <div class="resume-item">
+                    <div class="label">Pauses payées</div>
+                    <div class="valeur" id="total-pauses">0</div>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Plages</th>
+                            <th>Heures</th>
+                            <th>Taux</th>
+                            <th>Brut</th>
+                            <th>Pauses</th>
+                            <th>Net estimé</th>
+                            <th style="text-align:center;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-recap">
+                        <tr><td colspan="8" style="text-align:center; color:var(--gris-texte);">Aucune donnée pour ce mois.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="toolbar">
+                <button class="btn btn-contour" onclick="exporterJSON()">⬇ Exporter JSON</button>
+                <button class="btn btn-contour" onclick="document.getElementById('import-file').click()">⬆ Charger un fichier</button>
+                <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importerJSON(event)">
+                <button class="btn btn-danger btn-sm" onclick="viderDonnees()">Effacer toutes les données</button>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        Horaires Extras Barrière — <strong>par Laurent Rombaux</strong>
+        <span class="mention-estime">Montants nets estimés — valeurs non contractuelles</span>
+    </footer>
+</main>
+
+<script>
+    // ============================================================
+    //  CONFIGURATION
+    // ============================================================
+    const TAUX_NET = { 14: 11.98, 15: 12.83, 16: 13.69, 19.5: 16.68, 22.5: 19.25 };
+    const TAUX_LISTE = [14, 15, 16, 19.5, 22.5];
+
+    /** Majoration Congés Payés appliquée au salaire brut (+10 %) */
+    const MAJORATION_CP = 0.10;
+
+    /** Majoration nuit (+10 %) appliquée entre 22:00 et 06:00 */
+    const MAJORATION_NUIT = 0.10;
+    const NUIT_DEBUT_MIN = 22 * 60;   // 22:00
+    const NUIT_FIN_MIN   =  6 * 60;   // 06:00 (lendemain)
+
+    /** Pause repas : montants BRUT et NET à ajouter par pause cochée */
+    const PRIME_PAUSE_BRUT = 4.35;
+    const PRIME_PAUSE_NET  = 3.38;
+
+    const STORAGE_KEY = 'horaires_extras_barriere';
+    const DRAFT_KEY   = 'horaires_extras_barriere_draft';
+    const MAX_PLAGES  = 3;
+    const TAUX_DEFAUT = '14';
+
+    // ============================================================
+    //  ÉTAT
+    // ============================================================
+    let donnees = {};
+    let nbPlagesFormulaire = 0;
+    let stockageDisponible = true;
+    let timerSave = null;
+    let dernierTauxUtilise = TAUX_DEFAUT;
+
+    // ============================================================
+    //  INITIALISATION
+    // ============================================================
+    document.addEventListener('DOMContentLoaded', () => {
+        chargerDonnees();
+        verifierStockage();
+        initialiserMoisRecap();
+        initialiserDernierTaux();
+
+        const brouillonRestaure = chargerBrouillon();
+        if (!brouillonRestaure) {
+            initialiserDateParDefaut();
+            initialiserPlagesVides();
+        }
+        chargerSaisiesDuJour();
+
+        document.addEventListener('input', onFormChange);
+        document.addEventListener('change', onFormChange);
+        window.addEventListener('beforeunload', () => {
+            clearTimeout(timerSave);
+            sauvegarderBrouillon();
+        });
+    });
+
+    function onFormChange(e) {
+        if (!e.target.closest('#page-saisie')) return;
+        if (e.target.classList.contains('plage-taux')) {
+            dernierTauxUtilise = e.target.value;
+        }
+        const plageDiv = e.target.closest('.form-grid.plage');
+        if (plageDiv && (e.target.classList.contains('plage-debut') || e.target.classList.contains('plage-fin'))) {
+            majIndicateurMinuit(plageDiv);
+        }
+        planifierSauvegarde();
+        if (e.target.id === 'date-jour') chargerSaisiesDuJour();
+    }
+
+    function majIndicateurMinuit(div) {
+        const badge = div.querySelector('.badge-minuit');
+        if (!badge) return;
+        const debut = div.querySelector('.plage-debut').value;
+        const fin = div.querySelector('.plage-fin').value;
+        badge.style.display = (debut && fin && fin < debut) ? 'inline-flex' : 'none';
+    }
+
+    function planifierSauvegarde() {
+        clearTimeout(timerSave);
+        const indic = document.getElementById('auto-save-indicator');
+        if (indic) indic.classList.add('saving');
+        timerSave = setTimeout(() => {
+            sauvegarderBrouillon();
+            if (indic) indic.classList.remove('saving');
+        }, 250);
+    }
+
+    // ============================================================
+    //  MIGRATION ANCIEN FORMAT
+    // ============================================================
+    function migrerDonnees(data) {
+        let migre = false;
+        Object.keys(data).forEach(date => {
+            const j = data[date];
+            if (!j || typeof j !== 'object') return;
+            if (j.taux !== undefined && Array.isArray(j.plages)) {
+                const tauxJour = j.taux;
+                j.plages.forEach(p => { if (p.taux === undefined) p.taux = tauxJour; });
+                delete j.taux;
+                migre = true;
+            }
+            if (Array.isArray(j.plages)) {
+                j.plages.forEach(p => {
+                    if (p.taux === undefined) { p.taux = parseFloat(TAUX_DEFAUT); migre = true; }
+                });
+            }
+        });
+        return migre;
+    }
+
+    // ============================================================
+    //  STOCKAGE
+    // ============================================================
+    function verifierStockage() {
+        try {
+            localStorage.setItem('__test_storage__', '1');
+            localStorage.removeItem('__test_storage__');
+            stockageDisponible = true;
+        } catch (e) {
+            stockageDisponible = false;
+            document.getElementById('zone-warning').innerHTML = `
+                <div class="banner-warn">
+                    ⚠️ Le stockage local du navigateur est indisponible (navigation privée ?).
+                    Vos saisies <strong>ne seront pas conservées</strong>. Pensez à exporter en JSON.
+                </div>`;
+        }
+    }
+
+    function chargerDonnees() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            donnees = raw ? JSON.parse(raw) : {};
+            if (migrerDonnees(donnees)) sauvegarderDonnees();
+        } catch (e) { donnees = {}; }
+    }
+
+    function sauvegarderDonnees() {
+        if (!stockageDisponible) return;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(donnees)); }
+        catch (e) { console.warn('Écriture localStorage :', e); }
+    }
+
+    function sauvegarderBrouillon() {
+        if (!stockageDisponible) return;
+        try {
+            const date = document.getElementById('date-jour').value;
+            const plages = [];
+            document.querySelectorAll('#plages-container .form-grid.plage').forEach(div => {
+                plages.push({
+                    debut: div.querySelector('.plage-debut').value,
+                    fin:   div.querySelector('.plage-fin').value,
+                    taux:  div.querySelector('.plage-taux').value,
+                    pause: div.querySelector('.plage-pause').checked
+                });
+            });
+            localStorage.setItem(DRAFT_KEY, JSON.stringify({ date, plages }));
+        } catch (e) {}
+    }
+
+    function chargerBrouillon() {
+        try {
+            const raw = localStorage.getItem(DRAFT_KEY);
+            if (!raw) return false;
+            const b = JSON.parse(raw);
+            if (!b || !b.date) return false;
+
+            document.getElementById('date-jour').value = b.date;
+            const container = document.getElementById('plages-container');
+            container.innerHTML = '';
+            nbPlagesFormulaire = 0;
+
+            const tauxBrouillon = b.taux !== undefined ? b.taux : null;
+
+            if (Array.isArray(b.plages) && b.plages.length > 0) {
+                b.plages.forEach(p => {
+                    const taux = p.taux !== undefined ? p.taux : (tauxBrouillon || dernierTauxUtilise);
+                    ajouterPlage(p.debut, p.fin, p.pause, taux);
+                });
+            } else {
+                ajouterPlage();
+            }
+            mettreAJourBoutonAjouter();
+            return true;
+        } catch (e) { return false; }
+    }
+
+    function effacerBrouillon() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+    }
+
+    // ============================================================
+    //  INIT PAR DÉFAUT
+    // ============================================================
+    function initialiserDateParDefaut() {
+        document.getElementById('date-jour').value = new Date().toISOString().split('T')[0];
+    }
+
+    function initialiserDernierTaux() {
+        const dates = Object.keys(donnees).sort().reverse();
+        for (const d of dates) {
+            const plages = donnees[d].plages || [];
+            for (let i = plages.length - 1; i >= 0; i--) {
+                if (plages[i].taux !== undefined) {
+                    dernierTauxUtilise = String(plages[i].taux);
+                    return;
+                }
+            }
+        }
+        dernierTauxUtilise = TAUX_DEFAUT;
+    }
+
+    function initialiserPlagesVides() {
+        document.getElementById('plages-container').innerHTML = '';
+        nbPlagesFormulaire = 0;
+        ajouterPlage();
+    }
+
+    function initialiserMoisRecap() {
+        const now = new Date();
+        document.getElementById('mois-recap').value =
+            `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+    }
+
+    // ============================================================
+    //  GESTION DES PLAGES (FORMULAIRE)
+    // ============================================================
+    function ajouterPlage(debut = '', fin = '', pause = true, taux = null) {
+        if (nbPlagesFormulaire >= MAX_PLAGES) {
+            afficherMessage('saisie', 'Maximum 3 plages horaires par jour.', 'erreur');
+            return;
+        }
+        const container = document.getElementById('plages-container');
+        const index = nbPlagesFormulaire;
+        const tauxEffectif = (taux !== null && taux !== undefined) ? String(taux) : dernierTauxUtilise;
+
+        const div = document.createElement('div');
+        div.className = 'form-grid plage';
+        div.dataset.plageIndex = index;
+
+        let optionsTaux = '';
+        TAUX_LISTE.forEach(t => {
+            const selected = parseFloat(tauxEffectif) === t ? 'selected' : '';
+            const label = t.toFixed(2).replace('.', ',') + ' €/h';
+            optionsTaux += `<option value="${t}" ${selected}>${label}</option>`;
+        });
+
+        div.innerHTML = `
+            <div class="form-group">
+                <label>Heure de début</label>
+                <input type="time" class="plage-debut" data-index="${index}" step="60" value="${debut}">
+            </div>
+            <div class="form-group">
+                <label>
+                    Heure de fin
+                    <span class="badge-j1 badge-minuit" style="display:none;" title="Cette plage franchit minuit">+1j</span>
+                </label>
+                <input type="time" class="plage-fin" data-index="${index}" step="60" value="${fin}">
+            </div>
+            <div class="form-group">
+                <label>Taux brut</label>
+                <select class="plage-taux" data-index="${index}">
+                    ${optionsTaux}
+                </select>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" class="plage-pause" data-index="${index}" ${pause ? 'checked' : ''}>
+                <label>Pause 30 mn déduite</label>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:flex-end;">
+                <button class="btn btn-sm btn-danger btn-icon" onclick="supprimerPlage(this)" title="Supprimer cette plage">✕</button>
+            </div>
+        `;
+        container.appendChild(div);
+        nbPlagesFormulaire++;
+        mettreAJourBoutonAjouter();
+        majIndicateurMinuit(div);
+    }
+
+    function supprimerPlage(btn) {
+        const div = btn.closest('.form-grid');
+        if (!div) return;
+        div.remove();
+        nbPlagesFormulaire--;
+        reindexerPlages();
+        mettreAJourBoutonAjouter();
+        planifierSauvegarde();
+    }
+
+    function reindexerPlages() {
+        const plages = document.querySelectorAll('#plages-container .form-grid.plage');
+        nbPlagesFormulaire = plages.length;
+        plages.forEach((plage, i) => {
+            plage.dataset.plageIndex = i;
+            plage.querySelectorAll('input, select').forEach(inp => { inp.dataset.index = i; });
+        });
+    }
+
+    function mettreAJourBoutonAjouter() {
+        const btn = document.getElementById('btn-ajouter-plage');
+        if (nbPlagesFormulaire >= MAX_PLAGES) {
+            btn.disabled = true; btn.style.opacity = '0.5';
+            btn.style.cursor = 'not-allowed';
+        } else {
+            btn.disabled = false; btn.style.opacity = '1';
+            btn.style.cursor = 'pointer';
+        }
+    }
+
+    // ============================================================
+    //  CALCULS DE BASE
+    // ============================================================
+    function estPassageMinuit(p) {
+        return p.debut && p.fin && p.fin < p.debut;
+    }
+
+    function plageMinutes(p) {
+        const [hd, md] = p.debut.split(':').map(Number);
+        const [hf, mf] = p.fin.split(':').map(Number);
+        const start = hd * 60 + md;
+        let end = hf * 60 + mf;
+        if (end < start) end += 24 * 60;
+        return { start, end };
+    }
+
+    /**
+     * Compte les minutes de nuit (22:00 → 06:00) contenues dans [start, end].
+     * On teste les fenêtres nuit des jours -1, 0, 1, 2 pour couvrir tous les cas.
+     */
+    function calculerMinutesNuit(start, end) {
+        let total = 0;
+        for (let offset = -1; offset <= 2; offset++) {
+            const nStart = NUIT_DEBUT_MIN + offset * 1440;
+            const nEnd   = NUIT_FIN_MIN   + (offset + 1) * 1440;
+            const oStart = Math.max(start, nStart);
+            const oEnd   = Math.min(end,   nEnd);
+            if (oEnd > oStart) total += oEnd - oStart;
+        }
+        return total;
+    }
+
+    function calculerDecoupageHeures(p) {
+        const { start, end } = plageMinutes(p);
+        const totalRaw = end - start;
+        const nuitRaw  = calculerMinutesNuit(start, end);
+
+        let totalMin = totalRaw;
+        if (p.pause) totalMin -= 30;
+        totalMin = Math.max(0, totalMin);
+
+        const nuitMin = Math.min(nuitRaw, totalMin);
+        const jourMin = totalMin - nuitMin;
+
+        return {
+            total: totalMin / 60,
+            nuit:  nuitMin  / 60,
+            jour:  jourMin  / 60
+        };
+    }
+
+    function validerPlages(plages) {
+        for (let i = 0; i < plages.length; i++) {
+            const p = plages[i];
+            if (!p.debut || !p.fin)
+                return { valide: false, message: `Plage ${i+1} : heure de début et de fin requises.` };
+            if (p.debut === p.fin)
+                return { valide: false, message: `Plage ${i+1} : heure de début et de fin identiques.` };
+            if (isNaN(p.taux) || p.taux <= 0)
+                return { valide: false, message: `Plage ${i+1} : taux horaire invalide.` };
+        }
+        const intervals = plages.map((p, i) => ({ ...plageMinutes(p), idx: i }));
+        for (let a = 0; a < intervals.length; a++) {
+            for (let b = a + 1; b < intervals.length; b++) {
+                const A = intervals[a], B = intervals[b];
+                if (A.start < B.end && B.start < A.end) {
+                    const mention = (A.end > 1440 || B.end > 1440) ? ' (attention au passage de minuit)' : '';
+                    return {
+                        valide: false,
+                        message: `Les plages ${A.idx+1} et ${B.idx+1} se chevauchent${mention}.`
+                    };
+                }
+            }
+        }
+        return { valide: true };
+    }
+
+    // ============================================================
+    //  CALCUL BRUT / NET
+    // ============================================================
+    function calculerBrutPlage(p) {
+        const { total, nuit } = calculerDecoupageHeures(p);
+        const taux = p.taux !== undefined ? p.taux : 14;
+        const base = total * taux;
+        const majNuit = nuit * taux * MAJORATION_NUIT;
+        const sousTotal = base + majNuit;
+        const cp = sousTotal * MAJORATION_CP;
+        const primePause = p.pause ? PRIME_PAUSE_BRUT : 0;
+        return sousTotal + cp + primePause;
+    }
+
+    function calculerNetPlage(p) {
+        const { total, nuit } = calculerDecoupageHeures(p);
+        const taux = p.taux !== undefined ? p.taux : 14;
+        const tauxNet = TAUX_NET[taux] !== undefined ? TAUX_NET[taux] : (taux * 0.855);
+        const base = total * tauxNet;
+        const majNuit = nuit * tauxNet * MAJORATION_NUIT;
+        const primePause = p.pause ? PRIME_PAUSE_NET : 0;
+        return base + majNuit + primePause;
+    }
+
+    // ============================================================
+    //  ENREGISTREMENT / SUPPRESSION
+    // ============================================================
+    function enregistrerJour() {
+        const date = document.getElementById('date-jour').value;
+        if (!date) { afficherMessage('saisie', 'Veuillez sélectionner une date.', 'erreur'); return; }
+
+        const plages = [];
+        document.querySelectorAll('#plages-container .form-grid.plage').forEach(div => {
+            const debut = div.querySelector('.plage-debut').value;
+            const fin   = div.querySelector('.plage-fin').value;
+            const taux  = parseFloat(div.querySelector('.plage-taux').value);
+            const pause = div.querySelector('.plage-pause').checked;
+            if (!debut && !fin) return;
+            plages.push({ debut, fin, pause, taux });
+        });
+
+        if (plages.length === 0) {
+            afficherMessage('saisie', 'Veuillez saisir au moins une plage horaire.', 'erreur');
+            return;
+        }
+        const validation = validerPlages(plages);
+        if (!validation.valide) {
+            afficherMessage('saisie', validation.message, 'erreur');
+            return;
+        }
+
+        donnees[date] = { plages };
+        sauvegarderDonnees();
+        sauvegarderBrouillon();
+        dernierTauxUtilise = String(plages[plages.length - 1].taux);
+
+        afficherMessage('saisie', `Journée du ${formaterDate(date)} enregistrée.`, 'succes');
+        chargerSaisiesDuJour();
+    }
+
+    function supprimerPlageEnregistree(date, index) {
+        if (!donnees[date] || !donnees[date].plages[index]) return;
+        const p = donnees[date].plages[index];
+        const infoTaux = p.taux !== undefined ? ` (${formatTaux(p.taux)})` : '';
+        const infoJ1 = estPassageMinuit(p) ? ' [+1j]' : '';
+        if (!confirm(`Supprimer la plage ${p.debut} → ${p.fin}${infoJ1}${infoTaux} du ${formaterDate(date)} ?`)) return;
+
+        donnees[date].plages.splice(index, 1);
+        if (donnees[date].plages.length === 0) delete donnees[date];
+        sauvegarderDonnees();
+        chargerSaisiesDuJour();
+        if (document.getElementById('page-recap').classList.contains('active')) afficherRecap();
+        afficherMessage('saisie', 'Plage supprimée.', 'succes');
+    }
+
+    function supprimerJour(date) {
+        if (!donnees[date]) return;
+        if (!confirm(`Supprimer TOUTE la journée du ${formaterDate(date)} ?\n(${donnees[date].plages.length} plage(s) — cette action est irréversible)`)) return;
+        delete donnees[date];
+        sauvegarderDonnees();
+        chargerSaisiesDuJour();
+        if (document.getElementById('page-recap').classList.contains('active')) afficherRecap();
+        afficherMessage('saisie', 'Journée supprimée.', 'succes');
+    }
+
+    function afficherMessage(zone, texte, type) {
+        const el = document.getElementById('message-saisie');
+        el.textContent = texte;
+        el.className = `message ${type}`;
+        clearTimeout(el._timeout);
+        el._timeout = setTimeout(() => { el.className = 'message'; el.textContent = ''; }, 4000);
+    }
+
+    // ============================================================
+    //  AFFICHAGE SAISIES DU JOUR
+    // ============================================================
+    function chargerSaisiesDuJour() {
+        const date = document.getElementById('date-jour').value;
+        const container = document.getElementById('saisies-du-jour');
+
+        if (!date || !donnees[date] || !donnees[date].plages || donnees[date].plages.length === 0) {
+            container.innerHTML = '<p style="color:var(--gris-texte); font-size:0.9rem;">Aucune saisie pour cette date.</p>';
+            return;
+        }
+
+        const plages = donnees[date].plages;
+        let html = '';
+        let totalHeures = 0, totalNuit = 0, totalBrut = 0, totalNet = 0;
+
+        plages.forEach((p, idx) => {
+            const dec = calculerDecoupageHeures(p);
+            const taux = p.taux !== undefined ? p.taux : 14;
+            totalHeures += dec.total;
+            totalNuit   += dec.nuit;
+            totalBrut   += calculerBrutPlage(p);
+            totalNet    += calculerNetPlage(p);
+            const net = calculerNetPlage(p);
+
+            const badgeJ1 = estPassageMinuit(p)
+                ? ' <span class="badge-j1" title="Passage à minuit">+1j</span>'
+                : '';
+            const badgeNuit = dec.nuit > 0
+                ? ` <span class="badge-nuit" title="Heures majorées nuit +10 %">🌙 ${dec.nuit.toFixed(2).replace('.', ',')} h nuit</span>`
+                : '';
+
+            html += `
+                <div class="saisie-item">
+                    <div>
+                        <span class="heures">${p.debut} → ${p.fin}${badgeJ1}</span>
+                        <span class="taux-badge">${formatTaux(taux)}/h</span>
+                        ${p.pause ? '<span class="badge-pause">Pause 30 mn</span>' : ''}
+                        ${badgeNuit}
+                    </div>
+                    <div class="detail">
+                        <span>${dec.total.toFixed(2)} h &nbsp;|&nbsp;
+                        Net estimé : <strong style="color:#81c784;">${net.toFixed(2)} €</strong></span>
+                        <button class="btn btn-danger btn-sm btn-icon"
+                                onclick="supprimerPlageEnregistree('${date}', ${idx})"
+                                title="Supprimer cette plage">🗑</button>
+                    </div>
+                </div>`;
+        });
+
+        html += `
+            <div class="saisie-total">
+                <span style="color:var(--gris-texte);">Total journalier</span>
+                <span>${totalHeures.toFixed(2)} h${totalNuit > 0 ? ` (🌙 ${totalNuit.toFixed(2)} h nuit)` : ''} &nbsp;|&nbsp;
+                    <span style="color:var(--gris-texte);">Brut ${totalBrut.toFixed(2)} €</span> &nbsp;|&nbsp;
+                    <span style="color:#81c784;">${totalNet.toFixed(2)} € net estimé</span>
+                </span>
+            </div>
+            <div style="margin-top:1rem; text-align:right;">
+                <button class="btn btn-danger btn-sm" onclick="supprimerJour('${date}')">
+                    🗑 Supprimer toute cette journée
+                </button>
+            </div>`;
+        container.innerHTML = html;
+    }
+
+    // ============================================================
+    //  RÉCAP MENSUEL
+    // ============================================================
+    function afficherRecap() {
+        const moisInput = document.getElementById('mois-recap').value;
+        if (!moisInput) return;
+
+        const datesDuMois = Object.keys(donnees).filter(d => d.startsWith(moisInput)).sort();
+        const tbody = document.getElementById('tbody-recap');
+
+        if (datesDuMois.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--gris-texte);">Aucune donnée pour ce mois.</td></tr>';
+            document.getElementById('total-heures').textContent = '0h';
+            document.getElementById('total-nuit').innerHTML = 'dont <span class="nuit-color">0,00 h</span> nuit';
+            document.getElementById('total-brut').textContent   = '0,00 €';
+            document.getElementById('total-net').textContent    = '0,00 €';
+            document.getElementById('total-pauses').textContent = '0';
+            return;
+        }
+
+        let totalHeuresMois = 0, totalNuitMois = 0, totalBrutMois = 0, totalNetMois = 0, totalPausesMois = 0;
+        let html = '';
+
+        datesDuMois.forEach(date => {
+            const plages = (donnees[date] && donnees[date].plages) ? donnees[date].plages : [];
+            if (plages.length === 0) return;
+
+            let heuresJour = 0, nuitJour = 0, pausesJour = 0, brutJour = 0, netJour = 0;
+            const plagesLignes = [];
+            const tauxLignes = [];
+
+            plages.forEach(p => {
+                const dec = calculerDecoupageHeures(p);
+                const taux = p.taux !== undefined ? p.taux : 14;
+                heuresJour += dec.total;
+                nuitJour   += dec.nuit;
+                if (p.pause) pausesJour++;
+                brutJour += calculerBrutPlage(p);
+                netJour  += calculerNetPlage(p);
+
+                const badgeJ1 = estPassageMinuit(p)
+                    ? ' <span class="badge-j1" title="Passage à minuit">+1j</span>'
+                    : '';
+                const badgeNuit = dec.nuit > 0
+                    ? ` <span class="badge-nuit" title="Heures majorées nuit +10 %">🌙${dec.nuit.toFixed(2).replace('.', ',')}h</span>`
+                    : '';
+                plagesLignes.push(`${p.debut}-${p.fin}${badgeJ1}${badgeNuit}`);
+                tauxLignes.push(formatTaux(taux));
+            });
+
+            totalHeuresMois += heuresJour;
+            totalNuitMois   += nuitJour;
+            totalBrutMois   += brutJour;
+            totalNetMois    += netJour;
+            totalPausesMois += pausesJour;
+
+            const sousInfoHeures = nuitJour > 0
+                ? `<br><span style="font-size:0.75rem; color:var(--nuit);">🌙 ${nuitJour.toFixed(2).replace('.', ',')} h</span>`
+                : '';
+
+            html += `
+                <tr>
+                    <td>${formaterDate(date)}</td>
+                    <td class="ligne-plage">${plagesLignes.join('<br>')}</td>
+                    <td>${heuresJour.toFixed(2)} h${sousInfoHeures}</td>
+                    <td class="ligne-taux">${tauxLignes.join('<br>')}</td>
+                    <td class="montant-brut">${brutJour.toFixed(2)} €</td>
+                    <td>${pausesJour > 0 ? pausesJour : '—'}</td>
+                    <td class="montant-net">${netJour.toFixed(2)} €</td>
+                    <td style="text-align:center;">
+                        <button class="btn btn-danger btn-sm btn-icon"
+                                onclick="supprimerJour('${date}')"
+                                title="Supprimer cette journée">🗑</button>
+                    </td>
+                </tr>`;
+        });
+
+        html += `
+            <tr class="total-row">
+                <td><strong>Total</strong></td>
+                <td>—</td>
+                <td><strong>${totalHeuresMois.toFixed(2)} h</strong>${totalNuitMois > 0 ? `<br><span style="font-size:0.75rem; color:var(--nuit);">🌙 ${totalNuitMois.toFixed(2).replace('.', ',')} h</span>` : ''}</td>
+                <td>—</td>
+                <td><strong>${totalBrutMois.toFixed(2)} €</strong></td>
+                <td><strong>${totalPausesMois}</strong></td>
+                <td><strong>${totalNetMois.toFixed(2)} €</strong></td>
+                <td></td>
+            </tr>`;
+
+        tbody.innerHTML = html;
+        document.getElementById('total-heures').textContent = totalHeuresMois.toFixed(2) + ' h';
+        document.getElementById('total-nuit').innerHTML =
+            `dont <span class="nuit-color">${totalNuitMois.toFixed(2).replace('.', ',')} h</span> nuit`;
+        document.getElementById('total-brut').textContent   = totalBrutMois.toFixed(2) + ' €';
+        document.getElementById('total-net').textContent    = totalNetMois.toFixed(2) + ' €';
+        document.getElementById('total-pauses').textContent = totalPausesMois;
+    }
+
+    // ============================================================
+    //  EXPORT / IMPORT / RESET
+    // ============================================================
+    function exporterJSON() {
+        const dataStr = JSON.stringify(donnees, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `horaires_extras_barriere_${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function importerJSON(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const data = JSON.parse(e.target.result);
+                if (typeof data !== 'object' || data === null || Array.isArray(data))
+                    throw new Error('Format invalide : un objet JSON est attendu.');
+                for (const [date, valeur] of Object.entries(data)) {
+                    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`Date invalide : ${date}`);
+                    if (!valeur || !Array.isArray(valeur.plages)) throw new Error(`Structure invalide pour ${date}`);
+                }
+                migrerDonnees(data);
+                donnees = data;
+                sauvegarderDonnees();
+                initialiserDernierTaux();
+                chargerSaisiesDuJour();
+                afficherRecap();
+                alert('Données importées avec succès.');
+            } catch (err) {
+                alert('Erreur lors de l\'import : ' + err.message);
+            }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+    }
+
+    function viderDonnees() {
+        if (!confirm('Effacer TOUTES les données (récap + brouillon) ? Action irréversible.')) return;
+        donnees = {};
+        dernierTauxUtilise = TAUX_DEFAUT;
+        sauvegarderDonnees();
+        effacerBrouillon();
+        chargerSaisiesDuJour();
+        afficherRecap();
+        initialiserPlagesVides();
+        initialiserDateParDefaut();
+        alert('Toutes les données ont été effacées.');
+    }
+
+    // ============================================================
+    //  NAVIGATION
+    // ============================================================
+    function changerPage(page) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        document.getElementById(`page-${page}`).classList.add('active');
+        document.getElementById(`nav-${page}`).classList.add('active');
+        if (page === 'recap') afficherRecap();
+    }
+
+    // ============================================================
+    //  UTILITAIRES
+    // ============================================================
+    function formaterDate(dateStr) {
+        const [a, m, j] = dateStr.split('-');
+        return `${j}/${m}/${a}`;
+    }
+
+    function formatTaux(t) {
+        return Number(t).toFixed(2).replace('.', ',') + ' €';
+    }
+</script>
+
+</body>
+</html>
