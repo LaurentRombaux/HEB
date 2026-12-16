@@ -971,7 +971,7 @@
                         ${badgeNuit}
                     </div>
                     <div class="detail">
-                        <span>${dec.total.toFixed(2)} h  | 
+                        <span>${dec.total.toFixed(2)} h &nbsp;|&nbsp;
                         Net estimé : <strong style="color:#81c784;">${net.toFixed(2)} €</strong></span>
                         <button class="btn btn-danger btn-sm btn-icon"
                                 onclick="supprimerPlageEnregistree('${date}', ${idx})"
@@ -983,8 +983,8 @@
         html += `
             <div class="saisie-total">
                 <span style="color:var(--gris-texte);">Total journalier</span>
-                <span>${totalHeures.toFixed(2)} h${totalNuit > 0 ? ` (🌙 ${totalNuit.toFixed(2)} h nuit)` : ''}  | 
-                    <span style="color:var(--gris-texte);">Brut ${totalBrut.toFixed(2)} €</span>  | 
+                <span>${totalHeures.toFixed(2)} h${totalNuit > 0 ? ` (🌙 ${totalNuit.toFixed(2)} h nuit)` : ''} &nbsp;|&nbsp;
+                    <span style="color:var(--gris-texte);">Brut ${totalBrut.toFixed(2)} €</span> &nbsp;|&nbsp;
                     <span style="color:#81c784;">${totalNet.toFixed(2)} € net estimé</span>
                 </span>
             </div>
@@ -1052,15 +1052,11 @@
             totalBrutMois   += brutJour;
             totalNetMois    += netJour;
 
-            const sousInfoHeures = nuitJour > 0
-                ? `<br><span style="font-size:0.75rem; color:var(--nuit);">🌙 ${nuitJour.toFixed(2).replace('.', ',')} h</span>`
-                : '';
-
             html += `
                 <tr>
                     <td>${formaterDate(date)}</td>
                     <td class="ligne-plage">${plagesLignes.join('<br>')}</td>
-                    <td>${heuresJour.toFixed(2)} h${sousInfoHeures}</td>
+                    <td>${heuresJour.toFixed(2)} h</td>
                     <td class="ligne-taux">${tauxLignes.join('<br>')}</td>
                     <td class="montant-brut">${brutJour.toFixed(2)} €</td>
                     <td>${pausesJour > 0 ? pausesJour : '—'}</td>
@@ -1077,7 +1073,7 @@
             <tr class="total-row">
                 <td><strong>Total</strong></td>
                 <td>—</td>
-                <td><strong>${totalHeuresMois.toFixed(2)} h</strong>${totalNuitMois > 0 ? `<br><span style="font-size:0.75rem; color:var(--nuit);">🌙 ${totalNuitMois.toFixed(2).replace('.', ',')} h</span>` : ''}</td>
+                <td><strong>${totalHeuresMois.toFixed(2)} h</strong></td>
                 <td>—</td>
                 <td><strong>${totalBrutMois.toFixed(2)} €</strong></td>
                 <td>—</td>
