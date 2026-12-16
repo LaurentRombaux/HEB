@@ -411,8 +411,8 @@
                     <div class="valeur net" id="total-net">0,00 €</div>
                 </div>
                 <div class="resume-item">
-                    <div class="label">Pauses payées</div>
-                    <div class="valeur" id="total-pauses">0</div>
+                    <div class="label">Jours travaillés</div>
+                    <div class="valeur" id="total-jours">0</div>
                 </div>
             </div>
 
@@ -461,9 +461,9 @@
     /** Majoration Congés Payés appliquée au salaire brut (+10 %) */
     const MAJORATION_CP = 0.10;
 
-    /** Majoration nuit (+10 %) appliquée entre 22:00 et 06:00 */
+    /** Majoration nuit (+10 %) appliquée entre 21:00 et 06:00 */
     const MAJORATION_NUIT = 0.10;
-    const NUIT_DEBUT_MIN = 22 * 60;   // 22:00
+    const NUIT_DEBUT_MIN = 21 * 60;   // 21:00
     const NUIT_FIN_MIN   =  6 * 60;   // 06:00 (lendemain)
 
     /** Pause repas : montants BRUT et NET à ajouter par pause cochée */
@@ -777,7 +777,7 @@
     }
 
     /**
-     * Compte les minutes de nuit (22:00 → 06:00) contenues dans [start, end].
+     * Compte les minutes de nuit (21:00 → 06:00) contenues dans [start, end].
      * On teste les fenêtres nuit des jours -1, 0, 1, 2 pour couvrir tous les cas.
      */
     function calculerMinutesNuit(start, end) {
@@ -971,7 +971,7 @@
                         ${badgeNuit}
                     </div>
                     <div class="detail">
-                        <span>${dec.total.toFixed(2)} h &nbsp;|&nbsp;
+                        <span>${dec.total.toFixed(2)} h  | 
                         Net estimé : <strong style="color:#81c784;">${net.toFixed(2)} €</strong></span>
                         <button class="btn btn-danger btn-sm btn-icon"
                                 onclick="supprimerPlageEnregistree('${date}', ${idx})"
@@ -983,8 +983,8 @@
         html += `
             <div class="saisie-total">
                 <span style="color:var(--gris-texte);">Total journalier</span>
-                <span>${totalHeures.toFixed(2)} h${totalNuit > 0 ? ` (🌙 ${totalNuit.toFixed(2)} h nuit)` : ''} &nbsp;|&nbsp;
-                    <span style="color:var(--gris-texte);">Brut ${totalBrut.toFixed(2)} €</span> &nbsp;|&nbsp;
+                <span>${totalHeures.toFixed(2)} h${totalNuit > 0 ? ` (🌙 ${totalNuit.toFixed(2)} h nuit)` : ''}  | 
+                    <span style="color:var(--gris-texte);">Brut ${totalBrut.toFixed(2)} €</span>  | 
                     <span style="color:#81c784;">${totalNet.toFixed(2)} € net estimé</span>
                 </span>
             </div>
@@ -1012,17 +1012,18 @@
             document.getElementById('total-nuit').innerHTML = 'dont <span class="nuit-color">0,00 h</span> nuit';
             document.getElementById('total-brut').textContent   = '0,00 €';
             document.getElementById('total-net').textContent    = '0,00 €';
-            document.getElementById('total-pauses').textContent = '0';
+            document.getElementById('total-jours').textContent  = '0';
             return;
         }
 
-        let totalHeuresMois = 0, totalNuitMois = 0, totalBrutMois = 0, totalNetMois = 0, totalPausesMois = 0;
+        let totalHeuresMois = 0, totalNuitMois = 0, totalBrutMois = 0, totalNetMois = 0, totalJoursMois = 0;
         let html = '';
 
         datesDuMois.forEach(date => {
             const plages = (donnees[date] && donnees[date].plages) ? donnees[date].plages : [];
             if (plages.length === 0) return;
 
+            totalJoursMois++;
             let heuresJour = 0, nuitJour = 0, pausesJour = 0, brutJour = 0, netJour = 0;
             const plagesLignes = [];
             const tauxLignes = [];
@@ -1050,7 +1051,6 @@
             totalNuitMois   += nuitJour;
             totalBrutMois   += brutJour;
             totalNetMois    += netJour;
-            totalPausesMois += pausesJour;
 
             const sousInfoHeures = nuitJour > 0
                 ? `<br><span style="font-size:0.75rem; color:var(--nuit);">🌙 ${nuitJour.toFixed(2).replace('.', ',')} h</span>`
@@ -1080,7 +1080,7 @@
                 <td><strong>${totalHeuresMois.toFixed(2)} h</strong>${totalNuitMois > 0 ? `<br><span style="font-size:0.75rem; color:var(--nuit);">🌙 ${totalNuitMois.toFixed(2).replace('.', ',')} h</span>` : ''}</td>
                 <td>—</td>
                 <td><strong>${totalBrutMois.toFixed(2)} €</strong></td>
-                <td><strong>${totalPausesMois}</strong></td>
+                <td>—</td>
                 <td><strong>${totalNetMois.toFixed(2)} €</strong></td>
                 <td></td>
             </tr>`;
@@ -1091,7 +1091,7 @@
             `dont <span class="nuit-color">${totalNuitMois.toFixed(2).replace('.', ',')} h</span> nuit`;
         document.getElementById('total-brut').textContent   = totalBrutMois.toFixed(2) + ' €';
         document.getElementById('total-net').textContent    = totalNetMois.toFixed(2) + ' €';
-        document.getElementById('total-pauses').textContent = totalPausesMois;
+        document.getElementById('total-jours').textContent  = totalJoursMois;
     }
 
     // ============================================================
