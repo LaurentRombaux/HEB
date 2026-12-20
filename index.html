@@ -1,1175 +1,1113 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Horaires Extras Barrière v0.6a</title>
-    <style>
-        :root {
-            --or: #A57B1B;
-            --or-clair: #F4B687;
-            --bordeaux: #811222;
-            --noir: #0D0F14;
-            --noir-carte: #1A1D28;
-            --gris-texte: #B0B3B8;
-            --blanc: #FFFFFF;
-            --bordure: rgba(165, 123, 27, 0.3);
-            --succes: #2e7d32;
-            --erreur: #c62828;
-            --nuit: #87A9FF;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: var(--noir);
-            color: var(--blanc);
-            min-height: 100vh;
-            display: flex; flex-direction: column;
-            line-height: 1.6;
-        }
-        header {
-            background: linear-gradient(135deg, var(--noir) 0%, #1a1a1a 100%);
-            border-bottom: 2px solid var(--or);
-            padding: 1.5rem 2rem;
-            display: flex; align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap; gap: 1rem;
-        }
-        .logo { display: flex; align-items: center; gap: 0.75rem; }
-        .logo-b {
-            width: 48px; height: 48px;
-            background: var(--or); border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.8rem; font-weight: 800;
-            color: var(--noir); font-family: Georgia, serif;
-            position: relative; flex-shrink: 0;
-        }
-        .logo-b::after {
-            content: '✦'; position: absolute; top: -4px; right: -4px;
-            font-size: 1rem; color: var(--or-clair);
-        }
-        .logo-texte { display: flex; flex-direction: column; gap: 0.1rem; }
-        .logo h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: 0.5px; line-height: 1.2; }
-        .logo h1 span { color: var(--or); }
-        .signature {
-            font-size: 0.82rem; font-style: italic;
-            color: var(--or-clair); letter-spacing: 1px;
-            opacity: 0.9; display: flex; align-items: center;
-            gap: 0.45rem; margin-top: 0.15rem;
-        }
-        .signature::before, .signature::after {
-            content: ''; display: inline-block;
-            width: 18px; height: 1px;
-        }
-        .signature::before { background: linear-gradient(90deg, transparent, var(--or)); }
-        .signature::after  { background: linear-gradient(90deg, var(--or), transparent); }
-        nav {
-            display: flex; gap: 0.5rem;
-            background: var(--noir-carte);
-            padding: 0.35rem; border-radius: 12px;
-            border: 1px solid var(--bordure);
-        }
-        nav button {
-            background: transparent; border: none;
-            color: var(--gris-texte);
-            padding: 0.6rem 1.4rem;
-            border-radius: 8px;
-            font-size: 0.95rem; font-weight: 600;
-            cursor: pointer; transition: all 0.25s ease;
-        }
-        nav button.active { background: var(--or); color: var(--noir); font-weight: 700; }
-        nav button:hover:not(.active) { color: var(--blanc); }
-        main {
-            flex: 1; max-width: 1100px;
-            margin: 0 auto; padding: 2rem 1.5rem; width: 100%;
-        }
-        .page { display: none; }
-        .page.active { display: block; }
-        .card {
-            background: var(--noir-carte);
-            border: 1px solid var(--bordure);
-            border-radius: 16px;
-            padding: 1.75rem; margin-bottom: 1.5rem;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-        }
-        .card h2 {
-            font-size: 1.2rem; font-weight: 700;
-            color: var(--or);
-            margin-bottom: 1.25rem;
-            padding-bottom: 0.75rem;
-            border-bottom: 1px solid var(--bordure);
-            display: flex; align-items: center; gap: 0.5rem;
-        }
-        .card h2::before { content: '◆'; font-size: 0.8rem; color: var(--or-clair); }
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-            gap: 1.25rem; margin-bottom: 1.25rem;
-        }
-        .form-grid.plage {
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            margin-top: 1rem; padding-top: 1rem;
-            border-top: 1px dashed rgba(165,123,27,0.2);
-            align-items: end;
-        }
-        .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
-        .form-group label {
-            font-size: 0.85rem; font-weight: 600;
-            color: var(--gris-texte);
-            text-transform: uppercase; letter-spacing: 0.5px;
-            display: flex; align-items: center; gap: 0.4rem;
-        }
-        .form-group input, .form-group select {
-            background: var(--noir);
-            border: 1px solid var(--bordure);
-            border-radius: 10px;
-            padding: 0.7rem 0.9rem;
-            color: var(--blanc);
-            font-size: 1rem; font-family: inherit;
-            transition: border-color 0.2s; width: 100%;
-        }
-        .form-group input:focus, .form-group select:focus {
-            outline: none; border-color: var(--or);
-            box-shadow: 0 0 0 2px rgba(165,123,27,0.2);
-        }
-        .form-group input[type="time"], .form-group input[type="date"] { color-scheme: dark; }
-        .checkbox-group { display: flex; align-items: center; gap: 0.65rem; padding: 0.7rem 0; }
-        .checkbox-group input[type="checkbox"] {
-            width: 20px; height: 20px;
-            accent-color: var(--or); cursor: pointer;
-            flex-shrink: 0;
-        }
-        .checkbox-group label { font-size: 0.9rem; cursor: pointer; text-transform: none; letter-spacing: 0; }
-        .btn {
-            display: inline-flex; align-items: center; justify-content: center;
-            gap: 0.5rem;
-            padding: 0.75rem 1.75rem;
-            border-radius: 10px;
-            font-size: 0.95rem; font-weight: 700;
-            font-family: inherit; cursor: pointer;
-            transition: all 0.2s ease; border: none;
-            letter-spacing: 0.3px;
-        }
-        .btn-or { background: var(--or); color: var(--noir); }
-        .btn-or:hover { background: #c99a2e; transform: translateY(-1px); }
-        .btn-contour { background: transparent; color: var(--or); border: 1.5px solid var(--or); }
-        .btn-contour:hover { background: rgba(165,123,27,0.1); }
-        .btn-danger { background: transparent; color: var(--erreur); border: 1.5px solid var(--erreur); }
-        .btn-danger:hover { background: rgba(198,40,40,0.1); }
-        .btn-sm { padding: 0.4rem 0.9rem; font-size: 0.8rem; }
-        .btn-icon { padding: 0.5rem 0.7rem; font-size: 1rem; line-height: 1; min-width: 38px; }
-        .saisie-item {
-            background: var(--noir);
-            border: 1px solid var(--bordure);
-            border-radius: 12px;
-            padding: 1rem 1.25rem; margin-bottom: 0.75rem;
-            display: flex; flex-wrap: wrap;
-            align-items: center; justify-content: space-between; gap: 0.75rem;
-        }
-        .saisie-item .heures { font-size: 1.1rem; font-weight: 700; color: var(--or-clair); }
-        .saisie-item .taux-badge {
-            font-size: 0.75rem; font-weight: 700;
-            background: rgba(165,123,27,0.15);
-            color: var(--or);
-            padding: 0.15rem 0.55rem;
-            border-radius: 20px;
-            border: 1px solid var(--bordure);
-            margin-left: 0.5rem;
-        }
-        .saisie-item .detail {
-            font-size: 0.85rem; color: var(--gris-texte);
-            display: flex; align-items: center; gap: 0.6rem;
-        }
-        .saisie-item .badge-pause {
-            font-size: 0.75rem;
-            background: rgba(165,123,27,0.2);
-            color: var(--or-clair);
-            padding: 0.2rem 0.6rem;
-            border-radius: 20px; border: 1px solid var(--bordure);
-            margin-left: 0.5rem;
-        }
-        .badge-j1 {
-            font-size: 0.7rem;
-            font-weight: 700;
-            background: rgba(244,182,135,0.15);
-            color: var(--or-clair);
-            padding: 0.08rem 0.4rem;
-            border-radius: 8px;
-            border: 1px solid rgba(244,182,135,0.5);
-            margin-left: 0.35rem;
-            vertical-align: middle;
-            white-space: nowrap;
-            text-transform: none;
-            letter-spacing: 0;
-        }
-        .badge-nuit {
-            font-size: 0.72rem;
-            font-weight: 700;
-            background: rgba(135,169,255,0.15);
-            color: var(--nuit);
-            padding: 0.12rem 0.5rem;
-            border-radius: 20px;
-            border: 1px solid rgba(135,169,255,0.4);
-            margin-left: 0.4rem;
-            vertical-align: middle;
-            white-space: nowrap;
-        }
-        .saisie-total {
-            margin-top: 1rem; padding-top: 1rem;
-            border-top: 1px solid var(--bordure);
-            display: flex; justify-content: space-between;
-            align-items: center; flex-wrap: wrap;
-            gap: 0.75rem; font-weight: 700;
-        }
-        .message {
-            padding: 0.75rem 1rem;
-            border-radius: 10px; font-size: 0.9rem;
-            margin-top: 0.75rem; display: none;
-        }
-        .message.succes { display: block; background: rgba(46,125,50,0.15); color: #81c784; border: 1px solid rgba(46,125,50,0.4); }
-        .message.erreur { display: block; background: rgba(198,40,40,0.15); color: #e57373; border: 1px solid rgba(198,40,40,0.4); }
-        .message.info   { display: block; background: rgba(165,123,27,0.15); color: var(--or-clair); border: 1px solid var(--bordure); }
-        .table-wrapper { overflow-x: auto; border-radius: 12px; border: 1px solid var(--bordure); }
-        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-        thead { background: rgba(165,123,27,0.15); }
-        th {
-            padding: 0.85rem 1rem; text-align: left;
-            font-weight: 700; color: var(--or);
-            font-size: 0.8rem; text-transform: uppercase;
-            letter-spacing: 0.5px;
-            border-bottom: 1px solid var(--bordure);
-            white-space: nowrap;
-        }
-        td {
-            padding: 0.75rem 1rem;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
-            vertical-align: top;
-        }
-        tbody tr:hover { background: rgba(165,123,27,0.05); }
-        tbody tr:last-child td { border-bottom: none; }
-        .total-row { background: rgba(165,123,27,0.1); font-weight: 700; }
-        .total-row td { color: var(--or-clair); border-top: 2px solid var(--or); }
-        .montant-net { color: #81c784; font-weight: 600; }
-        .montant-brut { color: var(--gris-texte); }
-        .ligne-plage { font-size: 0.82rem; line-height: 1.6; }
-        .ligne-taux  { font-size: 0.82rem; line-height: 1.6; color: var(--or-clair); font-weight: 600; }
-        .resume-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 1rem; margin-bottom: 1.5rem;
-        }
-        .resume-item {
-            background: var(--noir);
-            border: 1px solid var(--bordure);
-            border-radius: 12px;
-            padding: 1.25rem; text-align: center;
-        }
-        .resume-item .label {
-            font-size: 0.8rem; color: var(--gris-texte);
-            text-transform: uppercase; letter-spacing: 0.5px;
-            margin-bottom: 0.4rem;
-        }
-        .resume-item .valeur { font-size: 1.6rem; font-weight: 800; color: var(--or); }
-        .resume-item .valeur.net { color: #81c784; }
-        .resume-item .sous-info {
-            font-size: 0.72rem;
-            color: var(--gris-texte);
-            margin-top: 0.3rem;
-            font-style: italic;
-        }
-        .resume-item .sous-info .nuit-color { color: var(--nuit); font-style: normal; font-weight: 600; }
-        .selecteur-mois {
-            display: flex; align-items: center;
-            gap: 0.75rem; margin-bottom: 1.5rem; flex-wrap: wrap;
-        }
-        .selecteur-mois label { font-size: 0.9rem; font-weight: 600; color: var(--gris-texte); }
-        .selecteur-mois input[type="month"] {
-            background: var(--noir);
-            border: 1px solid var(--bordure);
-            border-radius: 10px; padding: 0.6rem 1rem;
-            color: var(--blanc); font-size: 1rem;
-            font-family: inherit; color-scheme: dark;
-        }
-        .toolbar { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
-        @media (max-width: 600px) {
-            header { flex-direction: column; align-items: flex-start; }
-            nav { width: 100%; }
-            nav button { flex: 1; text-align: center; }
-            main { padding: 1rem; }
-            .card { padding: 1.25rem; }
-            .resume-item .valeur { font-size: 1.3rem; }
-        }
-        .page.active { animation: fadeIn 0.3s ease; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .auto-save {
-            display: inline-flex; align-items: center; gap: 0.4rem;
-            font-size: 0.8rem; color: var(--gris-texte);
-            margin-left: 0.5rem;
-        }
-        .auto-save .dot {
-            width: 8px; height: 8px; border-radius: 50%;
-            background: #81c784;
-            box-shadow: 0 0 6px rgba(129,199,132,0.6);
-            transition: all 0.3s;
-        }
-        .auto-save.saving .dot { background: var(--or); box-shadow: 0 0 8px var(--or); }
-        .banner-warn {
-            background: rgba(198,40,40,0.15); color: #e57373;
-            border: 1px solid rgba(198,40,40,0.5);
-            padding: 0.75rem 1rem; border-radius: 10px;
-            margin-bottom: 1rem; font-size: 0.9rem;
-        }
-        footer {
-            text-align: center; padding: 1.5rem 1rem 1rem;
-            font-size: 0.78rem; color: var(--gris-texte);
-            border-top: 1px solid var(--bordure);
-            margin-top: 2rem; letter-spacing: 0.5px;
-        }
-        footer strong { color: var(--or-clair); font-weight: 600; }
-        footer .mention-estime {
-            display: block; margin-top: 0.4rem;
-            font-size: 0.72rem; opacity: 0.7; font-style: italic;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cars Périer — Contrôle de Caisse Mensuel</title>
+<style>
+  :root {
+    --primary: #2563eb; --primary-dark: #1d4ed8;
+    --success: #16a34a; --danger: #dc2626; --warning: #f59e0b;
+    --bg: #f1f5f9; --card: #ffffff; --text: #0f172a;
+    --muted: #64748b; --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 20px; line-height: 1.5; }
+  .container { max-width: 1220px; margin: 0 auto; }
+  header { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 22px 30px; border-radius: 12px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(37,99,235,0.3); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  header h1 { font-size: 1.7rem; }
+  header p { opacity: 0.9; font-size: 0.85rem; margin-top: 2px; }
+  #saveIndicator { font-size: 0.85rem; padding: 6px 12px; background: rgba(255,255,255,0.15); border-radius: 20px; }
+
+  .banner { background: var(--card); border-radius: 12px; padding: 16px 20px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid var(--border); display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 12px; }
+  .banner-item { text-align: center; }
+  .banner-item .label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
+  .banner-item .val { font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .banner-item .val.month { color: var(--primary); text-transform: capitalize; }
+
+  .steps { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .step { flex: 1; min-width: 140px; background: var(--card); padding: 12px 16px; border-radius: 10px; border: 2px solid var(--border); font-size: 0.9rem; font-weight: 600; color: var(--muted); text-align: center; transition: all 0.2s; }
+  .step.active { border-color: var(--primary); color: var(--primary); background: #eff6ff; }
+  .step.done { border-color: var(--success); color: var(--success); background: #f0fdf4; }
+  .step .num { display: inline-block; width: 24px; height: 24px; line-height: 24px; border-radius: 50%; background: var(--border); color: var(--text); margin-right: 6px; font-size: 0.8rem; }
+  .step.active .num { background: var(--primary); color: white; }
+  .step.done .num { background: var(--success); color: white; }
+
+  .card { background: var(--card); border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid var(--border); }
+  .card h2 { font-size: 1.1rem; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid var(--border); color: var(--primary-dark); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .field { display: flex; flex-direction: column; }
+  .field label { font-size: 0.85rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+  .field input, .field select { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; transition: border 0.2s; }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+  .field input:disabled { background: #f8fafc; color: var(--muted); cursor: not-allowed; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: #f8fafc; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  td input { width: 100%; padding: 7px; border: 1px solid var(--border); border-radius: 6px; }
+  td input:focus { outline: none; border-color: var(--primary); }
+  .amount { text-align: right; font-variant-numeric: tabular-nums; }
+  .total-row td { font-weight: 700; background: #f8fafc; border-top: 2px solid var(--border); }
+
+  .btn { padding: 10px 18px; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-secondary { background: #e2e8f0; color: var(--text); }
+  .btn-secondary:hover { background: #cbd5e1; }
+  .btn-success { background: var(--success); color: white; }
+  .btn-success:hover { background: #15803d; }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-delete { background: #fee2e2; color: var(--danger); border: none; border-radius: 6px; padding: 6px 10px; cursor: pointer; font-weight: bold; }
+  .btn-delete:hover { background: #fecaca; }
+  .btn-group { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px; }
+  .summary-item { background: #f8fafc; padding: 15px; border-radius: 10px; border-left: 4px solid var(--primary); }
+  .summary-item .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+  .summary-item .value { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .value.positive { color: var(--success); }
+  .value.negative { color: var(--danger); }
+  .value.neutral { color: var(--text); }
+
+  .result-box { margin-top: 20px; padding: 20px; border-radius: 10px; text-align: center; font-size: 1.1rem; font-weight: 600; }
+  .result-ok { background: #dcfce7; color: var(--success); border: 2px solid var(--success); }
+  .result-ecart { background: #fef3c7; color: #92400e; border: 2px solid var(--warning); }
+  .result-ko { background: #fee2e2; color: var(--danger); border: 2px solid var(--danger); }
+
+  .hidden { display: none !important; }
+  .hint { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+  .rapport-line { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 0.95rem; }
+  .rapport-line strong { font-variant-numeric: tabular-nums; }
+
+  .saisie-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .saisie-form .date-row { grid-column: 1 / -1; }
+  .saisie-form .save-row { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .saisie-form .save-info { font-size: 0.85rem; color: var(--muted); }
+  .saisie-form .save-info.exists { color: var(--warning); font-weight: 600; }
+  .live-preview { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .live-preview .mini { text-align: center; }
+  .live-preview .mini span { display: block; font-size: 0.7rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .live-preview .mini strong { font-size: 1rem; font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 650px) { .saisie-form { grid-template-columns: 1fr; } }
+
+  .propositions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 14px; margin-top: 20px; }
+  .prop-card { position: relative; background: white; border: 2px solid var(--border); border-radius: 12px; padding: 18px 16px; cursor: pointer; transition: all 0.2s ease; text-align: center; }
+  .prop-card:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(37,99,235,0.15); }
+  .prop-card.selected { border-color: var(--success); background: linear-gradient(135deg, #f0fdf4, #dcfce7); box-shadow: 0 4px 14px rgba(22,163,74,0.25); }
+  .prop-card.selected::after { content: '✓'; position: absolute; top: -8px; right: -8px; width: 28px; height: 28px; background: var(--success); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1rem; box-shadow: 0 2px 6px rgba(22,163,74,0.4); }
+  .prop-title { font-size: 0.7rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.8px; font-weight: 700; margin-bottom: 6px; }
+  .prop-card.selected .prop-title { color: var(--success); }
+  .prop-fond { font-size: 1.6rem; font-weight: 800; color: var(--primary-dark); line-height: 1.1; margin-bottom: 2px; font-variant-numeric: tabular-nums; }
+  .prop-card.selected .prop-fond { color: #15803d; }
+  .prop-sublabel { font-size: 0.72rem; color: var(--muted); margin-bottom: 10px; }
+  .prop-kept { font-size: 0.82rem; padding: 8px 6px; background: #f8fafc; border-radius: 6px; margin-bottom: 8px; color: var(--text); }
+  .prop-card.selected .prop-kept { background: rgba(255,255,255,0.7); }
+  .prop-rendre { font-size: 0.82rem; padding: 8px; border-radius: 6px; background: #eff6ff; color: var(--primary-dark); }
+  .prop-card.selected .prop-rendre { background: white; color: var(--success); }
+  .prop-rendre strong { display: block; font-size: 1rem; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  .detail-conserves { margin-top: 20px; background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 2px solid #fcd34d; border-radius: 12px; padding: 20px; }
+  .detail-conserves .title { font-weight: 700; font-size: 1rem; margin-bottom: 12px; color: #92400e; }
+  .detail-conserves .ticket-item { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; background: white; border-radius: 8px; margin-bottom: 8px; font-size: 0.92rem; border-left: 3px solid #f59e0b; flex-wrap: wrap; }
+  .detail-conserves .ticket-item .ticket-num { font-weight: 700; color: #92400e; margin-right: 8px; }
+  .detail-conserves .total-conserve { display: flex; justify-content: space-between; padding: 12px 14px; background: #fef3c7; border-radius: 8px; margin-top: 12px; font-weight: 700; border-top: 2px solid #f59e0b; }
+  .detail-conserves .nouveau-fond-line { display: flex; justify-content: space-between; padding: 12px 14px; background: white; border-radius: 8px; margin-top: 8px; font-size: 0.9rem; color: #92400e; }
+  .detail-conserves .montant-rendre-box { margin-top: 16px; padding: 18px; background: linear-gradient(135deg, #dcfce7, #bbf7d0); border: 2px solid var(--success); border-radius: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .detail-conserves .montant-rendre-box .label { font-size: 1rem; font-weight: 600; color: #15803d; }
+  .detail-conserves .montant-rendre-box .amount { font-size: 1.6rem; font-weight: 800; color: #15803d; font-variant-numeric: tabular-nums; }
+
+  .cloture-box { margin-top: 24px; padding: 24px; background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 2px solid var(--primary); border-radius: 12px; text-align: center; }
+  .cloture-box h3 { color: var(--primary-dark); margin-bottom: 12px; font-size: 1.15rem; }
+  .cloture-box p { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
+
+  .rapport-header { text-align: center; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 3px solid var(--primary); }
+  .rapport-header h1 { font-size: 1.6rem; color: var(--primary-dark); margin-bottom: 4px; }
+  .rapport-header h2 { font-size: 1rem; color: var(--muted); font-weight: 500; border: none; padding: 0; margin: 0; }
+
+  @media print {
+    body { background: white; padding: 0; }
+    .no-print { display: none !important; }
+    .card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+    .step, .banner { display: none; }
+  }
+</style>
 </head>
 <body>
+<div class="container">
 
-<header>
-    <div class="logo">
-        <div class="logo-b">B</div>
-        <div class="logo-texte">
-            <h1>Horaires <span>Extras</span> Barrière</h1>
-            <p class="signature">par Laurent Rombaux</p>
-        </div>
+  <header>
+    <div>
+      <h1>🏢 Cars Périer</h1>
+      <p>Contrôle de caisse mensuel — Nomad &amp; CSA (fond commun)</p>
     </div>
-    <nav>
-        <button id="nav-saisie" class="active" onclick="changerPage('saisie')">Saisie journalière</button>
-        <button id="nav-recap" onclick="changerPage('recap')">Récap mensuel</button>
-    </nav>
-</header>
+    <div id="saveIndicator">💾 Chargement…</div>
+  </header>
 
-<main>
-    <div id="zone-warning"></div>
+  <div class="banner no-print">
+    <div class="banner-item">
+      <div class="label">Mois en cours</div>
+      <div class="val month" id="bannerMois">—</div>
+    </div>
+    <div class="banner-item">
+      <div class="label">Journées</div>
+      <div class="val" id="bannerNbJours">0</div>
+    </div>
+    <div class="banner-item">
+      <div class="label">Espèces Nomad</div>
+      <div class="val positive" id="bannerEspNomad">0,00 €</div>
+    </div>
+    <div class="banner-item">
+      <div class="label">CB Nomad</div>
+      <div class="val" id="bannerCBNomad">0,00 €</div>
+    </div>
+    <div class="banner-item">
+      <div class="label">Espèces CSA</div>
+      <div class="val positive" id="bannerEspCSA">0,00 €</div>
+    </div>
+    <div class="banner-item">
+      <div class="label">CB CSA</div>
+      <div class="val" id="bannerCBCSA">0,00 €</div>
+    </div>
+    <div class="banner-item" style="display:flex; align-items:center; justify-content:center; gap:8px;">
+      <button class="btn btn-secondary" onclick="exporterJSON()" title="Télécharger la sauvegarde" style="padding:8px 12px; font-size:0.85rem;">💾 Exporter</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()" title="Importer une sauvegarde" style="padding:8px 12px; font-size:0.85rem;">📂 Importer</button>
+      <input type="file" id="importFile" accept=".json" onchange="importerJSON(event)" style="display:none;">
+    </div>
+  </div>
 
-    <!-- ==================== PAGE 1 : SAISIE ==================== -->
-    <section id="page-saisie" class="page active">
-        <div class="card">
-            <h2>Saisie journalière</h2>
+  <div class="steps no-print">
+    <div class="step active" id="step-indicator-1"><span class="num">1</span>Journées</div>
+    <div class="step" id="step-indicator-2"><span class="num">2</span>Comptage caisse</div>
+    <div class="step" id="step-indicator-3"><span class="num">3</span>Fond de caisse</div>
+    <div class="step" id="step-indicator-4"><span class="num">4</span>Rapport</div>
+  </div>
 
-            <div class="form-grid">
-                <div class="form-group">
-                    <label for="date-jour">Date du jour</label>
-                    <input type="date" id="date-jour">
-                </div>
-            </div>
-
-            <div id="plages-container"></div>
-
-            <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center; margin-top:1rem;">
-                <button class="btn btn-contour" id="btn-ajouter-plage" onclick="ajouterPlage()">+ Ajouter une plage horaire</button>
-                <button class="btn btn-or" onclick="enregistrerJour()">Enregistrer la journée</button>
-                <span class="auto-save" id="auto-save-indicator">
-                    <span class="dot"></span><span>Sauvegarde auto</span>
-                </span>
-            </div>
-
-            <div id="message-saisie" class="message"></div>
+  <!-- ÉTAPE 1 -->
+  <div id="step1" class="step-content">
+    <div class="card">
+      <h2>Informations générales</h2>
+      <div class="grid">
+        <div class="field">
+          <label>Mois (fixé par la clôture précédente)</label>
+          <input type="month" id="periode" disabled>
+          <div class="hint">Le mois change automatiquement après la clôture.</div>
         </div>
-
-        <div class="card">
-            <h2>Saisies enregistrées pour cette date</h2>
-            <div id="saisies-du-jour">
-                <p style="color:var(--gris-texte); font-size:0.9rem;">Aucune saisie pour cette date.</p>
-            </div>
+        <div class="field">
+          <label>Responsable de caisse</label>
+          <input type="text" id="responsable" placeholder="Nom du caissier" oninput="scheduleSave()">
         </div>
-    </section>
+      </div>
+    </div>
 
-    <!-- ==================== PAGE 2 : RÉCAP MENSUEL ==================== -->
-    <section id="page-recap" class="page">
-        <div class="card">
-            <h2>Récapitulatif mensuel</h2>
-            <div class="selecteur-mois">
-                <label for="mois-recap">Mois :</label>
-                <input type="month" id="mois-recap" onchange="afficherRecap()">
-            </div>
-
-            <div class="resume-grid" id="resume-mensuel">
-                <div class="resume-item">
-                    <div class="label">Heures totales</div>
-                    <div class="valeur" id="total-heures">0h</div>
-                    <div class="sous-info" id="total-nuit">dont <span class="nuit-color">0,00 h</span> nuit</div>
-                </div>
-                <div class="resume-item">
-                    <div class="label">Brut total</div>
-                    <div class="valeur" id="total-brut">0,00 €</div>
-                </div>
-                <div class="resume-item">
-                    <div class="label">Net estimé</div>
-                    <div class="valeur net" id="total-net">0,00 €</div>
-                </div>
-                <div class="resume-item">
-                    <div class="label">Jours travaillés</div>
-                    <div class="valeur" id="total-jours">0</div>
-                </div>
-            </div>
-
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Date</th>
-                            <th>Plages</th>
-                            <th>Heures</th>
-                            <th>Taux</th>
-                            <th>Brut</th>
-                            <th>Pauses</th>
-                            <th>Net estimé</th>
-                            <th style="text-align:center;">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tbody-recap">
-                        <tr><td colspan="8" style="text-align:center; color:var(--gris-texte);">Aucune donnée pour ce mois.</td></tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="toolbar">
-                <button class="btn btn-contour" onclick="exporterJSON()">⬇ Exporter JSON</button>
-                <button class="btn btn-contour" onclick="document.getElementById('import-file').click()">⬆ Charger un fichier</button>
-                <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importerJSON(event)">
-                <button class="btn btn-danger btn-sm" onclick="viderDonnees()">Effacer toutes les données</button>
-            </div>
+    <div class="card">
+      <h2>Saisie d'une journée</h2>
+      <div class="saisie-form">
+        <div class="field date-row">
+          <label>Date</label>
+          <input type="date" id="ticketDate" onchange="onDateChange()">
         </div>
-    </section>
+        <div class="field">
+          <label>Espèces Nomad (€)</label>
+          <input type="number" id="ticketEspNomad" step="0.01" min="0" placeholder="0.00" oninput="updateLivePreview()">
+        </div>
+        <div class="field">
+          <label>CB Nomad (€)</label>
+          <input type="number" id="ticketCBNomad" step="0.01" min="0" placeholder="0.00" oninput="updateLivePreview()">
+        </div>
+        <div class="field">
+          <label>Espèces CSA (€)</label>
+          <input type="number" id="ticketEspCSA" step="0.01" min="0" placeholder="0.00" oninput="updateLivePreview()">
+        </div>
+        <div class="field">
+          <label>CB CSA (€)</label>
+          <input type="number" id="ticketCBCSA" step="0.01" min="0" placeholder="0.00" oninput="updateLivePreview()">
+        </div>
+        <div class="live-preview">
+          <div class="mini"><span>Total Espèces jour</span><strong id="prevEspJour">0,00 €</strong></div>
+          <div class="mini"><span>Total CB jour</span><strong id="prevCBJour">0,00 €</strong></div>
+          <div class="mini"><span>Total jour</span><strong id="prevTotalJour">0,00 €</strong></div>
+        </div>
+        <div class="save-row">
+          <div class="save-info" id="saveInfo"></div>
+          <button class="btn btn-primary" onclick="enregistrerJournee()">💾 Enregistrer la journée</button>
+        </div>
+      </div>
+      <div class="hint" style="margin-top:12px;">
+        💡 Chaque date est unique : si vous saisissez une date déjà existante, la journée sera mise à jour.
+      </div>
+    </div>
 
-    <footer>
-        Horaires Extras Barrière — <strong>par Laurent Rombaux</strong>
-        <span class="mention-estime">Montants nets estimés — valeurs non contractuelles</span>
-    </footer>
-</main>
+    <div class="card">
+      <h2>Journées du mois</h2>
+      <div style="overflow-x:auto;">
+        <table id="tableTickets">
+          <thead>
+            <tr>
+              <th style="min-width:130px">Date</th>
+              <th class="amount">Esp. Nomad</th>
+              <th class="amount">CB Nomad</th>
+              <th class="amount">Esp. CSA</th>
+              <th class="amount">CB CSA</th>
+              <th class="amount">Total jour</th>
+              <th style="width:45px"></th>
+            </tr>
+          </thead>
+          <tbody id="bodyTickets"></tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td>TOTAL</td>
+              <td class="amount" id="totalEspNomad">0,00 €</td>
+              <td class="amount" id="totalCBNomad">0,00 €</td>
+              <td class="amount" id="totalEspCSA">0,00 €</td>
+              <td class="amount" id="totalCBCSA">0,00 €</td>
+              <td class="amount" id="totalGeneral"><strong>0,00 €</strong></td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="btn-group no-print">
+        <button class="btn btn-danger" onclick="effacerJournees()">🗑️ Effacer toutes les journées</button>
+        <button class="btn btn-primary" style="margin-left:auto" onclick="allerEtape(2)">Suivant : Comptage caisse →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÉTAPE 2 -->
+  <div id="step2" class="step-content hidden">
+    <div class="card">
+      <h2>Comptage des billets (fond commun)</h2>
+      <table>
+        <thead><tr><th>Valeur</th><th>Nombre</th><th class="amount">Sous-total</th></tr></thead>
+        <tbody id="bodyBillets"></tbody>
+        <tfoot><tr class="total-row"><td colspan="2"><strong>Total billets</strong></td><td class="amount" id="totalBillets"><strong>0,00 €</strong></td></tr></tfoot>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Comptage des pièces (fond commun)</h2>
+      <table>
+        <thead><tr><th>Valeur</th><th>Nombre</th><th class="amount">Sous-total</th></tr></thead>
+        <tbody id="bodyPieces"></tbody>
+        <tfoot><tr class="total-row"><td colspan="2"><strong>Total pièces</strong></td><td class="amount" id="totalPieces"><strong>0,00 €</strong></td></tr></tfoot>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Résumé du comptage</h2>
+      <div class="summary">
+        <div class="summary-item"><div class="label">Total billets</div><div class="value neutral" id="resBillets">0,00 €</div></div>
+        <div class="summary-item"><div class="label">Total pièces</div><div class="value neutral" id="resPieces">0,00 €</div></div>
+        <div class="summary-item" style="border-left-color: var(--success);"><div class="label">Total compté en caisse</div><div class="value positive" id="resTotalCompte">0,00 €</div></div>
+      </div>
+
+      <div class="btn-group no-print">
+        <button class="btn btn-secondary" onclick="allerEtape(1)">← Retour aux journées</button>
+        <button class="btn btn-primary" style="margin-left:auto" onclick="allerEtape(3)">Suivant : Fond de caisse →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÉTAPE 3 -->
+  <div id="step3" class="step-content hidden">
+    <div class="card">
+      <h2>Fond de caisse commun de départ</h2>
+      <div class="grid">
+        <div class="field">
+          <label>Fond de caisse commun (€)</label>
+          <input type="number" id="fondCaisse" step="0.01" min="0" value="10" oninput="calculerControle()">
+          <div class="hint">Commun aux caisses Nomad et CSA (habituellement 10 € ou issu de la clôture précédente).</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>💡 Choisissez votre fond de caisse commun pour le mois suivant</h2>
+      <p class="hint" style="margin-bottom: 8px;">Chaque proposition = <strong>fond commun de départ + les derniers tickets espèces (Nomad + CSA) conservés</strong>.</p>
+      <div class="propositions-grid" id="propositionsContainer"></div>
+    </div>
+
+    <div class="card">
+      <h2>📋 Détail de l'option sélectionnée</h2>
+      <div id="detailTicketsConserves"></div>
+    </div>
+
+    <div class="card">
+      <h2>Contrôle de la caisse (temps réel)</h2>
+      <div class="summary">
+        <div class="summary-item"><div class="label">Espèces Nomad</div><div class="value neutral" id="ctrlEspNomad">0,00 €</div></div>
+        <div class="summary-item"><div class="label">CB Nomad</div><div class="value neutral" id="ctrlCBNomad">0,00 €</div></div>
+        <div class="summary-item"><div class="label">Espèces CSA</div><div class="value neutral" id="ctrlEspCSA">0,00 €</div></div>
+        <div class="summary-item"><div class="label">CB CSA</div><div class="value neutral" id="ctrlCBCSA">0,00 €</div></div>
+        <div class="summary-item" style="border-left-color: var(--primary);"><div class="label">Total espèces encaissées</div><div class="value neutral" id="ctrlEspecesTickets">0,00 €</div></div>
+        <div class="summary-item" style="border-left-color: var(--warning);"><div class="label">+ Fond commun départ</div><div class="value neutral" id="ctrlFond">0,00 €</div></div>
+        <div class="summary-item" style="border-left-color: var(--primary-dark);"><div class="label">= Espèces attendues</div><div class="value neutral" id="ctrlAttendu">0,00 €</div></div>
+        <div class="summary-item" style="border-left-color: var(--success);"><div class="label">Total compté</div><div class="value positive" id="ctrlCompte">0,00 €</div></div>
+        <div class="summary-item" style="border-left-color: var(--warning);"><div class="label">Écart</div><div class="value" id="ctrlEcart">0,00 €</div></div>
+      </div>
+      <div id="ctrlResultBox" class="result-box" style="display:none;"></div>
+
+      <div class="btn-group no-print">
+        <button class="btn btn-secondary" onclick="allerEtape(2)">← Retour au comptage</button>
+        <button class="btn btn-success" style="margin-left:auto" onclick="validerEtRapport()">✅ Valider et générer le rapport</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÉTAPE 4 -->
+  <div id="step4" class="step-content hidden">
+    <div class="card" id="rapportCard">
+      <div id="rapportContent"></div>
+    </div>
+
+    <div class="card no-print">
+      <div class="cloture-box">
+        <h3>🔒 Clôturer le mois et démarrer le suivant</h3>
+        <p>Le mois sera archivé, la liste des journées sera vidée,<br>et le nouveau fond de caisse commun sera reporté automatiquement.</p>
+        <button class="btn btn-success" style="font-size:1.05rem; padding:14px 28px;" onclick="cloturerMois()">🔒 Clôturer et démarrer le mois suivant</button>
+      </div>
+
+      <div class="btn-group" style="margin-top:20px;">
+        <button class="btn btn-secondary" onclick="allerEtape(3)">← Retour</button>
+        <button class="btn btn-success" onclick="imprimer()">🖨️ Imprimer / PDF</button>
+        <button class="btn btn-primary" onclick="exporterJSON()">💾 Exporter la sauvegarde</button>
+      </div>
+    </div>
+  </div>
+
+</div>
 
 <script>
-    // ============================================================
-    //  CONFIGURATION
-    // ============================================================
-    const TAUX_NET = { 14: 11.98, 15: 12.83, 16: 13.69, 19.5: 16.68, 22.5: 19.25 };
-    const TAUX_LISTE = [14, 15, 16, 19.5, 22.5];
+const STORAGE_KEY = 'carsPerier_caisse_v4';
+const OLD_KEY_V3 = 'carsPerier_caisse_v3';
+const OLD_KEY_V2 = 'carsPerier_caisse_v2';
+const NOM_ENTREPRISE = 'Cars Périer';
+const FOND_DEFAUT = 10;
+const MAX_TICKETS_CONSERVES = 4;
 
-    /** Majoration Congés Payés appliquée au salaire brut (+10 %) */
-    const MAJORATION_CP = 0.10;
+const BILLETS = [100, 50, 20, 10, 5];
+const PIECES = [2, 1, 0.50, 0.20, 0.10, 0.05, 0.02, 0.01];
 
-    /** Majoration nuit (+10 %) appliquée entre 21:00 et 06:00 */
-    const MAJORATION_NUIT = 0.10;
-    const NUIT_DEBUT_MIN = 21 * 60;   // 21:00
-    const NUIT_FIN_MIN   =  6 * 60;   // 06:00 (lendemain)
+let appData = {
+  currentMonth: new Date().toISOString().slice(0,7),
+  responsable: '',
+  currentData: {
+    fondDepart: FOND_DEFAUT,
+    journees: [], // { date, especeNomad, cbNomad, especeCSA, cbCSA }
+    comptage: { billets: {}, pieces: {} }
+  },
+  historique: {},
+  lastSave: null
+};
 
-    /** Pause repas : montants BRUT et NET à ajouter par pause cochée */
-    const PRIME_PAUSE_BRUT = 4.35;
-    const PRIME_PAUSE_NET  = 3.38;
+let currentStep = 1;
+let selectedOptionIndex = 0;
+let saveTimer = null;
 
-    const STORAGE_KEY = 'horaires_extras_barriere';
-    const DRAFT_KEY   = 'horaires_extras_barriere_draft';
-    const MAX_PLAGES  = 3;
-    const TAUX_DEFAUT = '14';
+function normaliserJournee(j) {
+  return {
+    date: j.date,
+    especeNomad: Number(j.especeNomad ?? j.espece ?? 0) || 0,
+    cbNomad: Number(j.cbNomad ?? j.cb ?? 0) || 0,
+    especeCSA: Number(j.especeCSA ?? 0) || 0,
+    cbCSA: Number(j.cbCSA ?? 0) || 0
+  };
+}
 
-    // ============================================================
-    //  ÉTAT
-    // ============================================================
-    let donnees = {};
-    let nbPlagesFormulaire = 0;
-    let stockageDisponible = true;
-    let timerSave = null;
-    let dernierTauxUtilise = TAUX_DEFAUT;
+function normaliserAppData(data) {
+  const out = Object.assign({
+    currentMonth: new Date().toISOString().slice(0,7),
+    responsable: '',
+    currentData: { fondDepart: FOND_DEFAUT, journees: [], comptage: { billets: {}, pieces: {} } },
+    historique: {},
+    lastSave: null
+  }, data || {});
 
-    // ============================================================
-    //  INITIALISATION
-    // ============================================================
-    document.addEventListener('DOMContentLoaded', () => {
-        chargerDonnees();
-        verifierStockage();
-        initialiserMoisRecap();
-        initialiserDernierTaux();
+  out.currentData = Object.assign({ fondDepart: FOND_DEFAUT, journees: [], comptage: { billets: {}, pieces: {} } }, out.currentData || {});
+  out.currentData.comptage = Object.assign({ billets: {}, pieces: {} }, out.currentData.comptage || {});
 
-        const brouillonRestaure = chargerBrouillon();
-        if (!brouillonRestaure) {
-            initialiserDateParDefaut();
-            initialiserPlagesVides();
-        }
-        chargerSaisiesDuJour();
-
-        document.addEventListener('input', onFormChange);
-        document.addEventListener('change', onFormChange);
-        window.addEventListener('beforeunload', () => {
-            clearTimeout(timerSave);
-            sauvegarderBrouillon();
-        });
+  if (Array.isArray(out.currentData.tickets) && !Array.isArray(out.currentData.journees)) {
+    const byDate = {};
+    out.currentData.tickets.forEach(t => {
+      if (!t.date) return;
+      if (!byDate[t.date]) byDate[t.date] = { date: t.date, especeNomad: 0, cbNomad: 0, especeCSA: 0, cbCSA: 0 };
+      if (t.paiement === 'espece') byDate[t.date].especeNomad += (t.montant || 0);
+      else byDate[t.date].cbNomad += (t.montant || 0);
     });
+    out.currentData.journees = Object.values(byDate).sort((a,b) => a.date.localeCompare(b.date));
+    delete out.currentData.tickets;
+  } else {
+    out.currentData.journees = (out.currentData.journees || []).map(normaliserJournee).sort((a,b) => a.date.localeCompare(b.date));
+  }
 
-    function onFormChange(e) {
-        if (!e.target.closest('#page-saisie')) return;
-        if (e.target.classList.contains('plage-taux')) {
-            dernierTauxUtilise = e.target.value;
-        }
-        const plageDiv = e.target.closest('.form-grid.plage');
-        if (plageDiv && (e.target.classList.contains('plage-debut') || e.target.classList.contains('plage-fin'))) {
-            majIndicateurMinuit(plageDiv);
-        }
-        planifierSauvegarde();
-        if (e.target.id === 'date-jour') chargerSaisiesDuJour();
-    }
-
-    function majIndicateurMinuit(div) {
-        const badge = div.querySelector('.badge-minuit');
-        if (!badge) return;
-        const debut = div.querySelector('.plage-debut').value;
-        const fin = div.querySelector('.plage-fin').value;
-        badge.style.display = (debut && fin && fin < debut) ? 'inline-flex' : 'none';
-    }
-
-    function planifierSauvegarde() {
-        clearTimeout(timerSave);
-        const indic = document.getElementById('auto-save-indicator');
-        if (indic) indic.classList.add('saving');
-        timerSave = setTimeout(() => {
-            sauvegarderBrouillon();
-            if (indic) indic.classList.remove('saving');
-        }, 250);
-    }
-
-    // ============================================================
-    //  MIGRATION ANCIEN FORMAT
-    // ============================================================
-    function migrerDonnees(data) {
-        let migre = false;
-        Object.keys(data).forEach(date => {
-            const j = data[date];
-            if (!j || typeof j !== 'object') return;
-            if (j.taux !== undefined && Array.isArray(j.plages)) {
-                const tauxJour = j.taux;
-                j.plages.forEach(p => { if (p.taux === undefined) p.taux = tauxJour; });
-                delete j.taux;
-                migre = true;
-            }
-            if (Array.isArray(j.plages)) {
-                j.plages.forEach(p => {
-                    if (p.taux === undefined) { p.taux = parseFloat(TAUX_DEFAUT); migre = true; }
-                });
-            }
+  if (out.historique && typeof out.historique === 'object') {
+    Object.keys(out.historique).forEach(k => {
+      const h = out.historique[k];
+      if (!h) return;
+      if (Array.isArray(h.tickets) && !Array.isArray(h.journees)) {
+        const bd = {};
+        h.tickets.forEach(t => {
+          if (!t.date) return;
+          if (!bd[t.date]) bd[t.date] = { date: t.date, especeNomad: 0, cbNomad: 0, especeCSA: 0, cbCSA: 0 };
+          if (t.paiement === 'espece') bd[t.date].especeNomad += (t.montant || 0);
+          else bd[t.date].cbNomad += (t.montant || 0);
         });
-        return migre;
+        h.journees = Object.values(bd).sort((a,b) => a.date.localeCompare(b.date));
+        delete h.tickets;
+      } else if (Array.isArray(h.journees)) {
+        h.journees = h.journees.map(normaliserJournee);
+      }
+    });
+  }
+  return out;
+}
+
+function saveData() {
+  try {
+    appData.lastSave = new Date().toISOString();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    updateSaveIndicator();
+  } catch (e) {
+    console.error('Save error:', e);
+    alert('⚠️ Erreur de sauvegarde : ' + e.message);
+  }
+}
+
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveData, 300);
+}
+
+function loadData() {
+  for (const key of [STORAGE_KEY, OLD_KEY_V3, OLD_KEY_V2]) {
+    const raw = localStorage.getItem(key);
+    if (!raw) continue;
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.currentMonth && parsed.currentData) {
+        appData = normaliserAppData(parsed);
+        if (key !== STORAGE_KEY) saveData();
+        return true;
+      }
+    } catch (e) { console.error('Load error on ' + key, e); }
+  }
+  return false;
+}
+
+function updateSaveIndicator() {
+  const el = document.getElementById('saveIndicator');
+  if (!appData.lastSave) {
+    el.textContent = '💾 Non sauvegardé';
+    el.style.background = 'rgba(220,38,38,0.25)';
+    return;
+  }
+  const d = new Date(appData.lastSave);
+  const diffSec = Math.floor((new Date() - d) / 1000);
+  const timeStr = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  if (diffSec < 10) el.textContent = '✅ Sauvegardé';
+  else if (diffSec < 3600) el.textContent = `✅ Sauvegardé il y a ${Math.floor(diffSec/60)} min`;
+  else el.textContent = `💾 Dernière sauvegarde : ${timeStr}`;
+  el.style.background = 'rgba(255,255,255,0.15)';
+}
+
+function formatEUR(n) {
+  return (Number(n) || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+}
+function escHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function todayISO() { return new Date().toISOString().slice(0,10); }
+function formatDateLongue(iso) {
+  if (!iso) return '';
+  return new Date(iso + 'T00:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+function formatDateCourte(iso) {
+  if (!iso) return '';
+  return new Date(iso + 'T00:00:00').toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+function calculerTotaux(journees = appData.currentData.journees || []) {
+  return journees.reduce((acc, j) => {
+    acc.especeNomad += j.especeNomad || 0;
+    acc.cbNomad += j.cbNomad || 0;
+    acc.especeCSA += j.especeCSA || 0;
+    acc.cbCSA += j.cbCSA || 0;
+    return acc;
+  }, { especeNomad: 0, cbNomad: 0, especeCSA: 0, cbCSA: 0 });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initBilletsPieces();
+  loadData();
+  document.getElementById('periode').value = appData.currentMonth;
+  document.getElementById('responsable').value = appData.responsable || '';
+  document.getElementById('fondCaisse').value = appData.currentData.fondDepart ?? FOND_DEFAUT;
+  document.getElementById('ticketDate').value = todayISO();
+
+  document.querySelectorAll('.nbBillet').forEach(inp => {
+    inp.value = appData.currentData.comptage.billets[inp.dataset.valeur] || 0;
+  });
+  document.querySelectorAll('.nbPiece').forEach(inp => {
+    inp.value = appData.currentData.comptage.pieces[inp.dataset.valeur] || 0;
+  });
+
+  renderJournees();
+  calculerTickets();
+  calculerComptage();
+  onDateChange();
+  updateSaveIndicator();
+
+  setInterval(() => { if (appData.lastSave) updateSaveIndicator(); }, 60000);
+});
+
+function initBilletsPieces() {
+  const bodyB = document.getElementById('bodyBillets');
+  BILLETS.forEach(v => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${v} €</td>
+      <td><input type="number" min="0" step="1" value="0" class="nbBillet" data-valeur="${v}" oninput="calculerComptage()"></td>
+      <td class="amount sousTotal">0,00 €</td>`;
+    bodyB.appendChild(tr);
+  });
+  const bodyP = document.getElementById('bodyPieces');
+  PIECES.forEach(v => {
+    const label = v >= 1 ? `${v} €` : `${Math.round(v*100)} c`;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${label}</td>
+      <td><input type="number" min="0" step="1" value="0" class="nbPiece" data-valeur="${v}" oninput="calculerComptage()"></td>
+      <td class="amount sousTotalPiece">0,00 €</td>`;
+    bodyP.appendChild(tr);
+  });
+}
+
+function allerEtape(n) {
+  currentStep = n;
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('step' + i).classList.add('hidden');
+    const ind = document.getElementById('step-indicator-' + i);
+    ind.classList.remove('active', 'done');
+    if (i < n) ind.classList.add('done');
+    if (i === n) ind.classList.add('active');
+  }
+  document.getElementById('step' + n).classList.remove('hidden');
+  if (n === 3) calculerControle();
+  if (n === 4) {
+    try { genererRapport(); }
+    catch (err) {
+      console.error('Erreur rapport:', err);
+      document.getElementById('rapportContent').innerHTML =
+        '<div class="result-box result-ko">⚠️ Erreur : ' + escHtml(err.message) + '</div>';
     }
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 
-    // ============================================================
-    //  STOCKAGE
-    // ============================================================
-    function verifierStockage() {
-        try {
-            localStorage.setItem('__test_storage__', '1');
-            localStorage.removeItem('__test_storage__');
-            stockageDisponible = true;
-        } catch (e) {
-            stockageDisponible = false;
-            document.getElementById('zone-warning').innerHTML = `
-                <div class="banner-warn">
-                    ⚠️ Le stockage local du navigateur est indisponible (navigation privée ?).
-                    Vos saisies <strong>ne seront pas conservées</strong>. Pensez à exporter en JSON.
-                </div>`;
-        }
+function updateLivePreview() {
+  const en = parseFloat(document.getElementById('ticketEspNomad').value) || 0;
+  const cn = parseFloat(document.getElementById('ticketCBNomad').value) || 0;
+  const ec = parseFloat(document.getElementById('ticketEspCSA').value) || 0;
+  const cc = parseFloat(document.getElementById('ticketCBCSA').value) || 0;
+  document.getElementById('prevEspJour').textContent = formatEUR(en + ec);
+  document.getElementById('prevCBJour').textContent = formatEUR(cn + cc);
+  document.getElementById('prevTotalJour').textContent = formatEUR(en + cn + ec + cc);
+}
+
+function onDateChange() {
+  const date = document.getElementById('ticketDate').value;
+  const info = document.getElementById('saveInfo');
+  if (!date) { info.textContent = ''; info.className = 'save-info'; updateLivePreview(); return; }
+
+  const existing = appData.currentData.journees.find(j => j.date === date);
+  if (existing) {
+    document.getElementById('ticketEspNomad').value = existing.especeNomad || '';
+    document.getElementById('ticketCBNomad').value = existing.cbNomad || '';
+    document.getElementById('ticketEspCSA').value = existing.especeCSA || '';
+    document.getElementById('ticketCBCSA').value = existing.cbCSA || '';
+    info.textContent = '⚠️ Cette date existe déjà — modification en cours';
+    info.className = 'save-info exists';
+  } else {
+    document.getElementById('ticketEspNomad').value = '';
+    document.getElementById('ticketCBNomad').value = '';
+    document.getElementById('ticketEspCSA').value = '';
+    document.getElementById('ticketCBCSA').value = '';
+    info.textContent = '✨ Nouvelle journée à enregistrer';
+    info.className = 'save-info';
+  }
+  updateLivePreview();
+}
+
+function enregistrerJournee() {
+  const date = document.getElementById('ticketDate').value;
+  if (!date) { alert('⚠️ Sélectionnez une date.'); return; }
+
+  const especeNomad = parseFloat(document.getElementById('ticketEspNomad').value) || 0;
+  const cbNomad = parseFloat(document.getElementById('ticketCBNomad').value) || 0;
+  const especeCSA = parseFloat(document.getElementById('ticketEspCSA').value) || 0;
+  const cbCSA = parseFloat(document.getElementById('ticketCBCSA').value) || 0;
+
+  if (especeNomad === 0 && cbNomad === 0 && especeCSA === 0 && cbCSA === 0) {
+    alert('⚠️ Saisissez au moins un montant (Nomad ou CSA).');
+    return;
+  }
+
+  if (!date.startsWith(appData.currentMonth)) {
+    if (!confirm(`⚠️ La date ${formatDateCourte(date)} ne correspond pas au mois en cours (${appData.currentMonth}).\n\nEnregistrer quand même ?`)) return;
+  }
+
+  const journee = { date, especeNomad, cbNomad, especeCSA, cbCSA };
+  const idx = appData.currentData.journees.findIndex(j => j.date === date);
+  if (idx >= 0) appData.currentData.journees[idx] = journee;
+  else {
+    appData.currentData.journees.push(journee);
+    appData.currentData.journees.sort((a,b) => a.date.localeCompare(b.date));
+  }
+
+  document.getElementById('ticketDate').value = todayISO();
+  onDateChange();
+  renderJournees();
+  calculerTickets();
+  saveData();
+}
+
+function renderJournees() {
+  const tbody = document.getElementById('bodyTickets');
+  const journees = appData.currentData.journees || [];
+
+  if (journees.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Aucune journée saisie pour ce mois</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = journees.map(j => {
+    const totalJour = (j.especeNomad || 0) + (j.cbNomad || 0) + (j.especeCSA || 0) + (j.cbCSA || 0);
+    return `
+      <tr data-date="${j.date}">
+        <td><strong>${formatDateLongue(j.date)}</strong></td>
+        <td class="amount"><input type="number" step="0.01" min="0" value="${j.especeNomad || ''}" oninput="modifierMontant('${j.date}','especeNomad',this.value)" style="text-align:right"></td>
+        <td class="amount"><input type="number" step="0.01" min="0" value="${j.cbNomad || ''}" oninput="modifierMontant('${j.date}','cbNomad',this.value)" style="text-align:right"></td>
+        <td class="amount"><input type="number" step="0.01" min="0" value="${j.especeCSA || ''}" oninput="modifierMontant('${j.date}','especeCSA',this.value)" style="text-align:right"></td>
+        <td class="amount"><input type="number" step="0.01" min="0" value="${j.cbCSA || ''}" oninput="modifierMontant('${j.date}','cbCSA',this.value)" style="text-align:right"></td>
+        <td class="amount rowTotal"><strong>${formatEUR(totalJour)}</strong></td>
+        <td style="text-align:center"><button class="btn-delete" onclick="supprimerJournee('${j.date}')">✕</button></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function modifierMontant(date, champ, value) {
+  const j = appData.currentData.journees.find(x => x.date === date);
+  if (!j) return;
+  j[champ] = parseFloat(value) || 0;
+
+  const tr = document.querySelector(`tr[data-date="${date}"]`);
+  if (tr) {
+    const cell = tr.querySelector('.rowTotal');
+    const totalJour = (j.especeNomad || 0) + (j.cbNomad || 0) + (j.especeCSA || 0) + (j.cbCSA || 0);
+    if (cell) cell.innerHTML = '<strong>' + formatEUR(totalJour) + '</strong>';
+  }
+  calculerTickets();
+}
+
+function supprimerJournee(date) {
+  if (!confirm(`Supprimer la journée du ${formatDateCourte(date)} ?`)) return;
+  appData.currentData.journees = appData.currentData.journees.filter(j => j.date !== date);
+  renderJournees();
+  calculerTickets();
+  saveData();
+}
+
+function effacerJournees() {
+  if (!appData.currentData.journees.length) { alert('Aucune journée à effacer.'); return; }
+  if (!confirm(`Effacer les ${appData.currentData.journees.length} journées du mois en cours ?\n\nCette action est irréversible.`)) return;
+  appData.currentData.journees = [];
+  renderJournees();
+  calculerTickets();
+  saveData();
+}
+
+function calculerTickets() {
+  const t = calculerTotaux();
+  document.getElementById('totalEspNomad').textContent = formatEUR(t.especeNomad);
+  document.getElementById('totalCBNomad').textContent = formatEUR(t.cbNomad);
+  document.getElementById('totalEspCSA').textContent = formatEUR(t.especeCSA);
+  document.getElementById('totalCBCSA').textContent = formatEUR(t.cbCSA);
+  document.getElementById('totalGeneral').innerHTML = '<strong>' + formatEUR(t.especeNomad + t.cbNomad + t.especeCSA + t.cbCSA) + '</strong>';
+  updateBanner();
+  if (currentStep === 3) calculerControle();
+  scheduleSave();
+}
+
+function updateBanner() {
+  const label = appData.currentMonth
+    ? new Date(appData.currentMonth + '-01').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
+    : '—';
+  document.getElementById('bannerMois').textContent = label;
+  const journees = appData.currentData.journees || [];
+  const t = calculerTotaux(journees);
+  document.getElementById('bannerNbJours').textContent = journees.length;
+  document.getElementById('bannerEspNomad').textContent = formatEUR(t.especeNomad);
+  document.getElementById('bannerCBNomad').textContent = formatEUR(t.cbNomad);
+  document.getElementById('bannerEspCSA').textContent = formatEUR(t.especeCSA);
+  document.getElementById('bannerCBCSA').textContent = formatEUR(t.cbCSA);
+}
+
+function getEspeceDays() {
+  return (appData.currentData.journees || [])
+    .map(j => ({
+      date: j.date,
+      especeNomad: j.especeNomad || 0,
+      especeCSA: j.especeCSA || 0,
+      especeTotal: (j.especeNomad || 0) + (j.especeCSA || 0)
+    }))
+    .filter(d => d.especeTotal > 0)
+    .sort((a,b) => a.date.localeCompare(b.date));
+}
+
+function calculerComptage() {
+  let totalB = 0, totalP = 0;
+  const billets = {}, pieces = {};
+
+  document.querySelectorAll('.nbBillet').forEach(inp => {
+    const valeur = parseFloat(inp.dataset.valeur);
+    const nb = parseInt(inp.value) || 0;
+    const st = valeur * nb;
+    totalB += st;
+    billets[inp.dataset.valeur] = nb;
+    const cell = inp.closest('tr').querySelector('.sousTotal');
+    if (cell) cell.textContent = formatEUR(st);
+  });
+
+  document.querySelectorAll('.nbPiece').forEach(inp => {
+    const valeur = parseFloat(inp.dataset.valeur);
+    const nb = parseInt(inp.value) || 0;
+    const st = valeur * nb;
+    totalP += st;
+    pieces[inp.dataset.valeur] = nb;
+    const cell = inp.closest('tr').querySelector('.sousTotalPiece');
+    if (cell) cell.textContent = formatEUR(st);
+  });
+
+  appData.currentData.comptage = { billets, pieces };
+  document.getElementById('totalBillets').innerHTML = '<strong>' + formatEUR(totalB) + '</strong>';
+  document.getElementById('totalPieces').innerHTML = '<strong>' + formatEUR(totalP) + '</strong>';
+  document.getElementById('resBillets').textContent = formatEUR(totalB);
+  document.getElementById('resPieces').textContent = formatEUR(totalP);
+  document.getElementById('resTotalCompte').textContent = formatEUR(totalB + totalP);
+
+  if (currentStep === 3) calculerControle();
+  scheduleSave();
+}
+
+function getTotalCompte() {
+  let total = 0;
+  document.querySelectorAll('.nbBillet').forEach(inp => total += parseFloat(inp.dataset.valeur) * (parseInt(inp.value) || 0));
+  document.querySelectorAll('.nbPiece').forEach(inp => total += parseFloat(inp.dataset.valeur) * (parseInt(inp.value) || 0));
+  return total;
+}
+
+function getDetailComptage() {
+  const billets = [], pieces = [];
+  document.querySelectorAll('.nbBillet').forEach(inp => {
+    const nb = parseInt(inp.value) || 0;
+    if (nb > 0) billets.push({ valeur: parseFloat(inp.dataset.valeur), nb, total: parseFloat(inp.dataset.valeur) * nb });
+  });
+  document.querySelectorAll('.nbPiece').forEach(inp => {
+    const nb = parseInt(inp.value) || 0;
+    if (nb > 0) pieces.push({ valeur: parseFloat(inp.dataset.valeur), nb, total: parseFloat(inp.dataset.valeur) * nb });
+  });
+  return { billets, pieces };
+}
+
+function genererPropositions() {
+  const fondDepart = parseFloat(document.getElementById('fondCaisse').value) || 0;
+  const days = getEspeceDays();
+  const compte = getTotalCompte();
+  const maxConserves = Math.min(MAX_TICKETS_CONSERVES, days.length);
+
+  const props = [];
+  for (let i = 0; i <= maxConserves; i++) {
+    const kept = i === 0 ? [] : days.slice(-i);
+    const totalNomad = kept.reduce((s,d) => s + d.especeNomad, 0);
+    const totalCSA = kept.reduce((s,d) => s + d.especeCSA, 0);
+    const totalConserve = totalNomad + totalCSA;
+    const fond = fondDepart + totalConserve;
+    props.push({ nbKept: i, kept, totalNomad, totalCSA, totalConserve, fond, aRendre: compte - fond });
+  }
+  return props;
+}
+
+function renderPropositions(props) {
+  if (selectedOptionIndex >= props.length) selectedOptionIndex = 0;
+  if (selectedOptionIndex < 0) selectedOptionIndex = 0;
+
+  document.getElementById('propositionsContainer').innerHTML = props.map((p, i) => {
+    const selected = i === selectedOptionIndex;
+    const keptLabel = p.nbKept === 0
+      ? 'Aucun ticket conservé'
+      : `Conserver ${p.nbKept} journée${p.nbKept > 1 ? 's' : ''} (${formatEUR(p.totalConserve)})`;
+    return `
+      <div class="prop-card ${selected ? 'selected' : ''}" onclick="selectionnerOption(${i})">
+        <div class="prop-title">Option ${i+1}</div>
+        <div class="prop-fond">${formatEUR(p.fond)}</div>
+        <div class="prop-sublabel">Fond commun</div>
+        <div class="prop-kept">${keptLabel}</div>
+        <div class="prop-rendre">À rendre<strong>${formatEUR(p.aRendre)}</strong></div>
+      </div>`;
+  }).join('');
+}
+
+function selectionnerOption(i) {
+  selectedOptionIndex = i;
+  calculerControle();
+}
+
+function calculerControle() {
+  const props = genererPropositions();
+  renderPropositions(props);
+  const prop = props[selectedOptionIndex] || props[0];
+
+  const t = calculerTotaux();
+  const totalEspeces = t.especeNomad + t.especeCSA;
+  const fondDepart = parseFloat(document.getElementById('fondCaisse').value) || 0;
+  const attendu = totalEspeces + fondDepart;
+  const compte = getTotalCompte();
+  const ecart = compte - attendu;
+
+  document.getElementById('ctrlEspNomad').textContent = formatEUR(t.especeNomad);
+  document.getElementById('ctrlCBNomad').textContent = formatEUR(t.cbNomad);
+  document.getElementById('ctrlEspCSA').textContent = formatEUR(t.especeCSA);
+  document.getElementById('ctrlCBCSA').textContent = formatEUR(t.cbCSA);
+  document.getElementById('ctrlEspecesTickets').textContent = formatEUR(totalEspeces);
+  document.getElementById('ctrlFond').textContent = formatEUR(fondDepart);
+  document.getElementById('ctrlAttendu').textContent = formatEUR(attendu);
+  document.getElementById('ctrlCompte').textContent = formatEUR(compte);
+
+  const elEcart = document.getElementById('ctrlEcart');
+  elEcart.textContent = formatEUR(ecart);
+  elEcart.className = 'value ' + (Math.abs(ecart) < 0.01 ? 'neutral' : ecart > 0 ? 'positive' : 'negative');
+
+  const box = document.getElementById('ctrlResultBox');
+  box.style.display = 'block';
+  if (Math.abs(ecart) < 0.01) {
+    box.className = 'result-box result-ok';
+    box.textContent = '✅ Caisse juste — aucun écart détecté';
+  } else if (ecart > 0) {
+    box.className = 'result-box result-ecart';
+    box.textContent = '⚠️ Excédent de ' + formatEUR(ecart);
+  } else {
+    box.className = 'result-box result-ko';
+    box.textContent = '⚠️ Manquant de ' + formatEUR(Math.abs(ecart));
+  }
+
+  let html = '<div class="detail-conserves">';
+  if (prop.nbKept === 0) {
+    html += `<div class="title">📌 Aucun ticket à conserver</div>`;
+    html += `<div style="padding:12px 0; color:#92400e;">Le fond commun reste à <strong>${formatEUR(fondDepart)}</strong>.</div>`;
+  } else {
+    html += `<div class="title">📋 Journées espèces conservées (${prop.nbKept})</div>`;
+    prop.kept.forEach(d => {
+      html += `<div class="ticket-item"><span><span class="ticket-num">${formatDateCourte(d.date)}</span>Nomad ${formatEUR(d.especeNomad)} · CSA ${formatEUR(d.especeCSA)}</span><strong>${formatEUR(d.especeTotal)}</strong></div>`;
+    });
+    html += `<div class="total-conserve"><span>Total conservé (Nomad ${formatEUR(prop.totalNomad)} + CSA ${formatEUR(prop.totalCSA)})</span><span>${formatEUR(prop.totalConserve)}</span></div>`;
+  }
+  html += `<div class="nouveau-fond-line"><span>Fond commun de départ + tickets conservés</span><strong>${formatEUR(prop.fond)}</strong></div>`;
+  html += `<div class="montant-rendre-box"><span class="label">💰 MONTANT À RENDRE</span><span class="amount">${formatEUR(prop.aRendre)}</span></div>`;
+  html += '</div>';
+  document.getElementById('detailTicketsConserves').innerHTML = html;
+
+  appData.currentData.fondDepart = fondDepart;
+  scheduleSave();
+}
+
+function getEcart() {
+  const t = calculerTotaux();
+  const fond = parseFloat(document.getElementById('fondCaisse').value) || 0;
+  return getTotalCompte() - (t.especeNomad + t.especeCSA + fond);
+}
+
+function validerEtRapport() {
+  const ecart = getEcart();
+  if (Math.abs(ecart) >= 0.01 && !confirm(`⚠️ Écart de ${formatEUR(ecart)} détecté.\n\nGénérer quand même le rapport ?`)) return;
+  allerEtape(4);
+}
+
+function getTresorerie() {
+  const props = genererPropositions();
+  return props[selectedOptionIndex] || props[0];
+}
+
+function genererRapport() {
+  const periode = appData.currentMonth;
+  const responsable = document.getElementById('responsable').value || 'Non renseigné';
+  const journees = appData.currentData.journees || [];
+  const t = calculerTotaux(journees);
+  const totalEspeces = t.especeNomad + t.especeCSA;
+  const totalCB = t.cbNomad + t.cbCSA;
+  const fond = parseFloat(document.getElementById('fondCaisse').value) || 0;
+  const attendu = totalEspeces + fond;
+  const compte = getTotalCompte();
+  const ecart = compte - attendu;
+  const detail = getDetailComptage();
+  const treso = getTresorerie();
+
+  const periodeLabel = periode
+    ? new Date(periode + '-01').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
+    : 'Non renseignée';
+
+  let html = `
+    <div class="rapport-header">
+      <h1>🏢 ${escHtml(NOM_ENTREPRISE)}</h1>
+      <h2>Rapport de contrôle de caisse mensuel (Nomad &amp; CSA)</h2>
+    </div>
+    <div style="margin-bottom:20px; padding:16px; background:#f8fafc; border-radius:10px;">
+      <div class="rapport-line"><span>Période</span><strong style="text-transform:capitalize;">${escHtml(periodeLabel)}</strong></div>
+      <div class="rapport-line"><span>Responsable</span><strong>${escHtml(responsable)}</strong></div>
+      <div class="rapport-line"><span>Date du rapport</span><strong>${new Date().toLocaleDateString('fr-FR')}</strong></div>
+    </div>
+
+    <h3 style="margin:20px 0 10px; color:var(--primary-dark);">1. Ventes par caisse</h3>
+    <div class="rapport-line"><span>Espèces Nomad</span><strong>${formatEUR(t.especeNomad)}</strong></div>
+    <div class="rapport-line"><span>CB Nomad</span><strong>${formatEUR(t.cbNomad)}</strong></div>
+    <div class="rapport-line"><span>Espèces CSA</span><strong>${formatEUR(t.especeCSA)}</strong></div>
+    <div class="rapport-line"><span>CB CSA</span><strong>${formatEUR(t.cbCSA)}</strong></div>
+    <div class="rapport-line" style="background:#eff6ff; padding:10px; border-radius:6px; margin-top:6px;"><span><strong>Total général (Espèces ${formatEUR(totalEspeces)} / CB ${formatEUR(totalCB)})</strong></span><strong>${formatEUR(totalEspeces + totalCB)}</strong></div>
+  `;
+
+  if (journees.length > 0) {
+    html += `<table style="margin-top:12px; font-size:0.88rem;"><thead><tr><th>Date</th><th class="amount">Esp. Nomad</th><th class="amount">CB Nomad</th><th class="amount">Esp. CSA</th><th class="amount">CB CSA</th><th class="amount">Total</th></tr></thead><tbody>`;
+    journees.forEach(j => {
+      const tot = (j.especeNomad||0) + (j.cbNomad||0) + (j.especeCSA||0) + (j.cbCSA||0);
+      html += `<tr><td>${formatDateLongue(j.date)}</td><td class="amount">${formatEUR(j.especeNomad)}</td><td class="amount">${formatEUR(j.cbNomad)}</td><td class="amount">${formatEUR(j.especeCSA)}</td><td class="amount">${formatEUR(j.cbCSA)}</td><td class="amount">${formatEUR(tot)}</td></tr>`;
+    });
+    html += `</tbody></table>`;
+  }
+
+  html += `<h3 style="margin:24px 0 10px; color:var(--primary-dark);">2. Comptage de la caisse (fond commun)</h3>`;
+  html += `<table style="font-size:0.9rem;"><thead><tr><th>Type</th><th>Valeur</th><th>Nombre</th><th class="amount">Sous-total</th></tr></thead><tbody>`;
+  detail.billets.forEach(b => html += `<tr><td>Billet</td><td>${b.valeur} €</td><td>${b.nb}</td><td class="amount">${formatEUR(b.total)}</td></tr>`);
+  detail.pieces.forEach(p => {
+    const label = p.valeur >= 1 ? `${p.valeur} €` : `${Math.round(p.valeur*100)} c`;
+    html += `<tr><td>Pièce</td><td>${label}</td><td>${p.nb}</td><td class="amount">${formatEUR(p.total)}</td></tr>`);
+  });
+  if (detail.billets.length === 0 && detail.pieces.length === 0) {
+    html += `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Aucun comptage saisi</td></tr>`;
+  }
+  html += `</tbody><tfoot><tr class="total-row"><td colspan="3"><strong>TOTAL COMPTÉ</strong></td><td class="amount"><strong>${formatEUR(compte)}</strong></td></tr></tfoot></table>`;
+
+  html += `<h3 style="margin:24px 0 10px; color:var(--primary-dark);">3. Contrôle</h3>`;
+  html += `<div class="rapport-line"><span>Total espèces encaissées (Nomad + CSA)</span><strong>${formatEUR(totalEspeces)}</strong></div>`;
+  html += `<div class="rapport-line"><span>+ Fond de caisse commun de départ</span><strong>${formatEUR(fond)}</strong></div>`;
+  html += `<div class="rapport-line"><span>= Espèces attendues</span><strong>${formatEUR(attendu)}</strong></div>`;
+  html += `<div class="rapport-line"><span>Total compté</span><strong>${formatEUR(compte)}</strong></div>`;
+
+  let resultClass = 'result-ok', resultText = '✅ CAISSE JUSTE — Aucun écart';
+  if (ecart >= 0.01) { resultClass = 'result-ecart'; resultText = `⚠️ EXCÉDENT DE ${formatEUR(ecart)}`; }
+  else if (ecart <= -0.01) { resultClass = 'result-ko'; resultText = `⚠️ MANQUANT DE ${formatEUR(Math.abs(ecart))}`; }
+  html += `<div class="result-box ${resultClass}" style="margin-top:16px;">${resultText}</div>`;
+
+  html += `<h3 style="margin:28px 0 10px; color:var(--primary-dark);">4. Trésorerie à remettre</h3>`;
+  html += `<div class="rapport-line"><span>Fond de caisse commun de départ</span><strong>${formatEUR(fond)}</strong></div>`;
+  if (treso.nbKept > 0) {
+    treso.kept.forEach(d => {
+      html += `<div class="rapport-line"><span>${formatDateCourte(d.date)} (Nomad ${formatEUR(d.especeNomad)} · CSA ${formatEUR(d.especeCSA)})</span><strong>${formatEUR(d.especeTotal)}</strong></div>`;
+    });
+    html += `<div class="rapport-line"><span>+ Total conservé</span><strong>${formatEUR(treso.totalConserve)}</strong></div>`;
+  }
+  html += `<div class="rapport-line" style="background:#eff6ff; padding:10px; border-radius:6px;"><span><strong>Nouveau fond de caisse commun</strong></span><strong>${formatEUR(treso.fond)}</strong></div>`;
+  html += `<div style="margin-top:14px; padding:18px; background:#dcfce7; border:2px solid var(--success); border-radius:10px; display:flex; justify-content:space-between; align-items:center;"><span style="font-size:1.1rem; font-weight:600; color:#15803d;">💰 MONTANT À RENDRE</span><strong style="font-size:1.5rem; color:#15803d;">${formatEUR(treso.aRendre)}</strong></div>`;
+
+  document.getElementById('rapportContent').innerHTML = html;
+}
+
+function cloturerMois() {
+  const treso = getTresorerie();
+  const periode = appData.currentMonth;
+  const nbJours = appData.currentData.journees.length;
+  if (nbJours === 0) { alert('⚠️ Aucune journée à clôturer pour ce mois.'); return; }
+
+  const msg = `🔒 Clôturer le mois de ${periode} ?\n\n📊 ${nbJours} journée(s)\n💵 Nouveau fond commun : ${formatEUR(treso.fond)}\n💸 Montant à rendre : ${formatEUR(treso.aRendre)}`;
+  if (!confirm(msg)) return;
+
+  appData.historique[periode] = {
+    journees: JSON.parse(JSON.stringify(appData.currentData.journees)),
+    comptage: JSON.parse(JSON.stringify(appData.currentData.comptage)),
+    fondDepart: appData.currentData.fondDepart,
+    treso,
+    responsable: document.getElementById('responsable').value,
+    closedAt: new Date().toISOString()
+  };
+
+  const [y, m] = periode.split('-').map(Number);
+  const nextMonth = new Date(y, m, 1).toISOString().slice(0,7);
+
+  appData.currentMonth = nextMonth;
+  appData.currentData = { fondDepart: treso.fond, journees: [], comptage: { billets: {}, pieces: {} } };
+  appData.responsable = '';
+
+  saveData();
+  rafraichirUI();
+  alert(`✅ Mois de ${periode} clôturé. Nouveau mois : ${nextMonth} (fond commun : ${formatEUR(treso.fond)}).`);
+}
+
+function rafraichirUI() {
+  document.getElementById('periode').value = appData.currentMonth;
+  document.getElementById('responsable').value = '';
+  document.getElementById('fondCaisse').value = appData.currentData.fondDepart;
+  document.getElementById('ticketDate').value = todayISO();
+  document.querySelectorAll('.nbBillet, .nbPiece').forEach(inp => inp.value = 0);
+  renderJournees();
+  calculerTickets();
+  calculerComptage();
+  onDateChange();
+  selectedOptionIndex = 0;
+  allerEtape(1);
+}
+
+function exporterJSON() {
+  const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `cars-perier-caisse-v4-${appData.currentMonth}-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importerJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed.currentMonth || !parsed.currentData) throw new Error('Format invalide');
+      if (!confirm(`Importer la sauvegarde (${parsed.currentMonth}) ? Les données actuelles seront remplacées.`)) return;
+      appData = normaliserAppData(parsed);
+      saveData();
+      rafraichirUI();
+      document.getElementById('responsable').value = appData.responsable || '';
+      document.querySelectorAll('.nbBillet').forEach(inp => inp.value = appData.currentData.comptage.billets[inp.dataset.valeur] || 0);
+      document.querySelectorAll('.nbPiece').forEach(inp => inp.value = appData.currentData.comptage.pieces[inp.dataset.valeur] || 0);
+      renderJournees();
+      calculerTickets();
+      calculerComptage();
+      alert('✅ Sauvegarde importée.');
+    } catch (err) {
+      alert('⚠️ Fichier invalide : ' + err.message);
     }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
 
-    function chargerDonnees() {
-        try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            donnees = raw ? JSON.parse(raw) : {};
-            if (migrerDonnees(donnees)) sauvegarderDonnees();
-        } catch (e) { donnees = {}; }
-    }
-
-    function sauvegarderDonnees() {
-        if (!stockageDisponible) return;
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(donnees)); }
-        catch (e) { console.warn('Écriture localStorage :', e); }
-    }
-
-    function sauvegarderBrouillon() {
-        if (!stockageDisponible) return;
-        try {
-            const date = document.getElementById('date-jour').value;
-            const plages = [];
-            document.querySelectorAll('#plages-container .form-grid.plage').forEach(div => {
-                plages.push({
-                    debut: div.querySelector('.plage-debut').value,
-                    fin:   div.querySelector('.plage-fin').value,
-                    taux:  div.querySelector('.plage-taux').value,
-                    pause: div.querySelector('.plage-pause').checked
-                });
-            });
-            localStorage.setItem(DRAFT_KEY, JSON.stringify({ date, plages }));
-        } catch (e) {}
-    }
-
-    function chargerBrouillon() {
-        try {
-            const raw = localStorage.getItem(DRAFT_KEY);
-            if (!raw) return false;
-            const b = JSON.parse(raw);
-            if (!b || !b.date) return false;
-
-            document.getElementById('date-jour').value = b.date;
-            const container = document.getElementById('plages-container');
-            container.innerHTML = '';
-            nbPlagesFormulaire = 0;
-
-            const tauxBrouillon = b.taux !== undefined ? b.taux : null;
-
-            if (Array.isArray(b.plages) && b.plages.length > 0) {
-                b.plages.forEach(p => {
-                    const taux = p.taux !== undefined ? p.taux : (tauxBrouillon || dernierTauxUtilise);
-                    ajouterPlage(p.debut, p.fin, p.pause, taux);
-                });
-            } else {
-                ajouterPlage();
-            }
-            mettreAJourBoutonAjouter();
-            return true;
-        } catch (e) { return false; }
-    }
-
-    function effacerBrouillon() {
-        try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
-    }
-
-    // ============================================================
-    //  INIT PAR DÉFAUT
-    // ============================================================
-    function initialiserDateParDefaut() {
-        document.getElementById('date-jour').value = new Date().toISOString().split('T')[0];
-    }
-
-    function initialiserDernierTaux() {
-        const dates = Object.keys(donnees).sort().reverse();
-        for (const d of dates) {
-            const plages = donnees[d].plages || [];
-            for (let i = plages.length - 1; i >= 0; i--) {
-                if (plages[i].taux !== undefined) {
-                    dernierTauxUtilise = String(plages[i].taux);
-                    return;
-                }
-            }
-        }
-        dernierTauxUtilise = TAUX_DEFAUT;
-    }
-
-    function initialiserPlagesVides() {
-        document.getElementById('plages-container').innerHTML = '';
-        nbPlagesFormulaire = 0;
-        ajouterPlage();
-    }
-
-    function initialiserMoisRecap() {
-        const now = new Date();
-        document.getElementById('mois-recap').value =
-            `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-    }
-
-    // ============================================================
-    //  GESTION DES PLAGES (FORMULAIRE)
-    // ============================================================
-    function ajouterPlage(debut = '', fin = '', pause = true, taux = null) {
-        if (nbPlagesFormulaire >= MAX_PLAGES) {
-            afficherMessage('saisie', 'Maximum 3 plages horaires par jour.', 'erreur');
-            return;
-        }
-        const container = document.getElementById('plages-container');
-        const index = nbPlagesFormulaire;
-        const tauxEffectif = (taux !== null && taux !== undefined) ? String(taux) : dernierTauxUtilise;
-
-        const div = document.createElement('div');
-        div.className = 'form-grid plage';
-        div.dataset.plageIndex = index;
-
-        let optionsTaux = '';
-        TAUX_LISTE.forEach(t => {
-            const selected = parseFloat(tauxEffectif) === t ? 'selected' : '';
-            const label = t.toFixed(2).replace('.', ',') + ' €/h';
-            optionsTaux += `<option value="${t}" ${selected}>${label}</option>`;
-        });
-
-        div.innerHTML = `
-            <div class="form-group">
-                <label>Heure de début</label>
-                <input type="time" class="plage-debut" data-index="${index}" step="60" value="${debut}">
-            </div>
-            <div class="form-group">
-                <label>
-                    Heure de fin
-                    <span class="badge-j1 badge-minuit" style="display:none;" title="Cette plage franchit minuit">+1j</span>
-                </label>
-                <input type="time" class="plage-fin" data-index="${index}" step="60" value="${fin}">
-            </div>
-            <div class="form-group">
-                <label>Taux brut</label>
-                <select class="plage-taux" data-index="${index}">
-                    ${optionsTaux}
-                </select>
-            </div>
-            <div class="checkbox-group">
-                <input type="checkbox" class="plage-pause" data-index="${index}" ${pause ? 'checked' : ''}>
-                <label>Pause 30 mn déduite</label>
-            </div>
-            <div style="display:flex; align-items:center; justify-content:flex-end;">
-                <button class="btn btn-sm btn-danger btn-icon" onclick="supprimerPlage(this)" title="Supprimer cette plage">✕</button>
-            </div>
-        `;
-        container.appendChild(div);
-        nbPlagesFormulaire++;
-        mettreAJourBoutonAjouter();
-        majIndicateurMinuit(div);
-    }
-
-    function supprimerPlage(btn) {
-        const div = btn.closest('.form-grid');
-        if (!div) return;
-        div.remove();
-        nbPlagesFormulaire--;
-        reindexerPlages();
-        mettreAJourBoutonAjouter();
-        planifierSauvegarde();
-    }
-
-    function reindexerPlages() {
-        const plages = document.querySelectorAll('#plages-container .form-grid.plage');
-        nbPlagesFormulaire = plages.length;
-        plages.forEach((plage, i) => {
-            plage.dataset.plageIndex = i;
-            plage.querySelectorAll('input, select').forEach(inp => { inp.dataset.index = i; });
-        });
-    }
-
-    function mettreAJourBoutonAjouter() {
-        const btn = document.getElementById('btn-ajouter-plage');
-        if (nbPlagesFormulaire >= MAX_PLAGES) {
-            btn.disabled = true; btn.style.opacity = '0.5';
-            btn.style.cursor = 'not-allowed';
-        } else {
-            btn.disabled = false; btn.style.opacity = '1';
-            btn.style.cursor = 'pointer';
-        }
-    }
-
-    // ============================================================
-    //  CALCULS DE BASE
-    // ============================================================
-    function estPassageMinuit(p) {
-        return p.debut && p.fin && p.fin < p.debut;
-    }
-
-    function plageMinutes(p) {
-        const [hd, md] = p.debut.split(':').map(Number);
-        const [hf, mf] = p.fin.split(':').map(Number);
-        const start = hd * 60 + md;
-        let end = hf * 60 + mf;
-        if (end < start) end += 24 * 60;
-        return { start, end };
-    }
-
-    /**
-     * Compte les minutes de nuit (21:00 → 06:00) contenues dans [start, end].
-     * On teste les fenêtres nuit des jours -1, 0, 1, 2 pour couvrir tous les cas.
-     */
-    function calculerMinutesNuit(start, end) {
-        let total = 0;
-        for (let offset = -1; offset <= 2; offset++) {
-            const nStart = NUIT_DEBUT_MIN + offset * 1440;
-            const nEnd   = NUIT_FIN_MIN   + (offset + 1) * 1440;
-            const oStart = Math.max(start, nStart);
-            const oEnd   = Math.min(end,   nEnd);
-            if (oEnd > oStart) total += oEnd - oStart;
-        }
-        return total;
-    }
-
-    function calculerDecoupageHeures(p) {
-        const { start, end } = plageMinutes(p);
-        const totalRaw = end - start;
-        const nuitRaw  = calculerMinutesNuit(start, end);
-
-        let totalMin = totalRaw;
-        if (p.pause) totalMin -= 30;
-        totalMin = Math.max(0, totalMin);
-
-        const nuitMin = Math.min(nuitRaw, totalMin);
-        const jourMin = totalMin - nuitMin;
-
-        return {
-            total: totalMin / 60,
-            nuit:  nuitMin  / 60,
-            jour:  jourMin  / 60
-        };
-    }
-
-    function validerPlages(plages) {
-        for (let i = 0; i < plages.length; i++) {
-            const p = plages[i];
-            if (!p.debut || !p.fin)
-                return { valide: false, message: `Plage ${i+1} : heure de début et de fin requises.` };
-            if (p.debut === p.fin)
-                return { valide: false, message: `Plage ${i+1} : heure de début et de fin identiques.` };
-            if (isNaN(p.taux) || p.taux <= 0)
-                return { valide: false, message: `Plage ${i+1} : taux horaire invalide.` };
-        }
-        const intervals = plages.map((p, i) => ({ ...plageMinutes(p), idx: i }));
-        for (let a = 0; a < intervals.length; a++) {
-            for (let b = a + 1; b < intervals.length; b++) {
-                const A = intervals[a], B = intervals[b];
-                if (A.start < B.end && B.start < A.end) {
-                    const mention = (A.end > 1440 || B.end > 1440) ? ' (attention au passage de minuit)' : '';
-                    return {
-                        valide: false,
-                        message: `Les plages ${A.idx+1} et ${B.idx+1} se chevauchent${mention}.`
-                    };
-                }
-            }
-        }
-        return { valide: true };
-    }
-
-    // ============================================================
-    //  CALCUL BRUT / NET
-    // ============================================================
-    function calculerBrutPlage(p) {
-        const { total, nuit } = calculerDecoupageHeures(p);
-        const taux = p.taux !== undefined ? p.taux : 14;
-        const base = total * taux;
-        const majNuit = nuit * taux * MAJORATION_NUIT;
-        const sousTotal = base + majNuit;
-        const cp = sousTotal * MAJORATION_CP;
-        const primePause = p.pause ? PRIME_PAUSE_BRUT : 0;
-        return sousTotal + cp + primePause;
-    }
-
-    function calculerNetPlage(p) {
-        const { total, nuit } = calculerDecoupageHeures(p);
-        const taux = p.taux !== undefined ? p.taux : 14;
-        const tauxNet = TAUX_NET[taux] !== undefined ? TAUX_NET[taux] : (taux * 0.855);
-        const base = total * tauxNet;
-        const majNuit = nuit * tauxNet * MAJORATION_NUIT;
-        const primePause = p.pause ? PRIME_PAUSE_NET : 0;
-        return base + majNuit + primePause;
-    }
-
-    // ============================================================
-    //  ENREGISTREMENT / SUPPRESSION
-    // ============================================================
-    function enregistrerJour() {
-        const date = document.getElementById('date-jour').value;
-        if (!date) { afficherMessage('saisie', 'Veuillez sélectionner une date.', 'erreur'); return; }
-
-        const plages = [];
-        document.querySelectorAll('#plages-container .form-grid.plage').forEach(div => {
-            const debut = div.querySelector('.plage-debut').value;
-            const fin   = div.querySelector('.plage-fin').value;
-            const taux  = parseFloat(div.querySelector('.plage-taux').value);
-            const pause = div.querySelector('.plage-pause').checked;
-            if (!debut && !fin) return;
-            plages.push({ debut, fin, pause, taux });
-        });
-
-        if (plages.length === 0) {
-            afficherMessage('saisie', 'Veuillez saisir au moins une plage horaire.', 'erreur');
-            return;
-        }
-        const validation = validerPlages(plages);
-        if (!validation.valide) {
-            afficherMessage('saisie', validation.message, 'erreur');
-            return;
-        }
-
-        donnees[date] = { plages };
-        sauvegarderDonnees();
-        sauvegarderBrouillon();
-        dernierTauxUtilise = String(plages[plages.length - 1].taux);
-
-        afficherMessage('saisie', `Journée du ${formaterDate(date)} enregistrée.`, 'succes');
-        chargerSaisiesDuJour();
-    }
-
-    function supprimerPlageEnregistree(date, index) {
-        if (!donnees[date] || !donnees[date].plages[index]) return;
-        const p = donnees[date].plages[index];
-        const infoTaux = p.taux !== undefined ? ` (${formatTaux(p.taux)})` : '';
-        const infoJ1 = estPassageMinuit(p) ? ' [+1j]' : '';
-        if (!confirm(`Supprimer la plage ${p.debut} → ${p.fin}${infoJ1}${infoTaux} du ${formaterDate(date)} ?`)) return;
-
-        donnees[date].plages.splice(index, 1);
-        if (donnees[date].plages.length === 0) delete donnees[date];
-        sauvegarderDonnees();
-        chargerSaisiesDuJour();
-        if (document.getElementById('page-recap').classList.contains('active')) afficherRecap();
-        afficherMessage('saisie', 'Plage supprimée.', 'succes');
-    }
-
-    function supprimerJour(date) {
-        if (!donnees[date]) return;
-        if (!confirm(`Supprimer TOUTE la journée du ${formaterDate(date)} ?\n(${donnees[date].plages.length} plage(s) — cette action est irréversible)`)) return;
-        delete donnees[date];
-        sauvegarderDonnees();
-        chargerSaisiesDuJour();
-        if (document.getElementById('page-recap').classList.contains('active')) afficherRecap();
-        afficherMessage('saisie', 'Journée supprimée.', 'succes');
-    }
-
-    function afficherMessage(zone, texte, type) {
-        const el = document.getElementById('message-saisie');
-        el.textContent = texte;
-        el.className = `message ${type}`;
-        clearTimeout(el._timeout);
-        el._timeout = setTimeout(() => { el.className = 'message'; el.textContent = ''; }, 4000);
-    }
-
-    // ============================================================
-    //  AFFICHAGE SAISIES DU JOUR
-    // ============================================================
-    function chargerSaisiesDuJour() {
-        const date = document.getElementById('date-jour').value;
-        const container = document.getElementById('saisies-du-jour');
-
-        if (!date || !donnees[date] || !donnees[date].plages || donnees[date].plages.length === 0) {
-            container.innerHTML = '<p style="color:var(--gris-texte); font-size:0.9rem;">Aucune saisie pour cette date.</p>';
-            return;
-        }
-
-        const plages = donnees[date].plages;
-        let html = '';
-        let totalHeures = 0, totalNuit = 0, totalBrut = 0, totalNet = 0;
-
-        plages.forEach((p, idx) => {
-            const dec = calculerDecoupageHeures(p);
-            const taux = p.taux !== undefined ? p.taux : 14;
-            totalHeures += dec.total;
-            totalNuit   += dec.nuit;
-            totalBrut   += calculerBrutPlage(p);
-            totalNet    += calculerNetPlage(p);
-            const net = calculerNetPlage(p);
-
-            const badgeJ1 = estPassageMinuit(p)
-                ? ' <span class="badge-j1" title="Passage à minuit">+1j</span>'
-                : '';
-            const badgeNuit = dec.nuit > 0
-                ? ` <span class="badge-nuit" title="Heures majorées nuit +10 %">🌙 ${dec.nuit.toFixed(2).replace('.', ',')} h nuit</span>`
-                : '';
-
-            html += `
-                <div class="saisie-item">
-                    <div>
-                        <span class="heures">${p.debut} → ${p.fin}${badgeJ1}</span>
-                        <span class="taux-badge">${formatTaux(taux)}/h</span>
-                        ${p.pause ? '<span class="badge-pause">Pause 30 mn</span>' : ''}
-                        ${badgeNuit}
-                    </div>
-                    <div class="detail">
-                        <span>${dec.total.toFixed(2)} h &nbsp;|&nbsp;
-                        Net estimé : <strong style="color:#81c784;">${net.toFixed(2)} €</strong></span>
-                        <button class="btn btn-danger btn-sm btn-icon"
-                                onclick="supprimerPlageEnregistree('${date}', ${idx})"
-                                title="Supprimer cette plage">🗑</button>
-                    </div>
-                </div>`;
-        });
-
-        html += `
-            <div class="saisie-total">
-                <span style="color:var(--gris-texte);">Total journalier</span>
-                <span>${totalHeures.toFixed(2)} h${totalNuit > 0 ? ` (🌙 ${totalNuit.toFixed(2)} h nuit)` : ''} &nbsp;|&nbsp;
-                    <span style="color:var(--gris-texte);">Brut ${totalBrut.toFixed(2)} €</span> &nbsp;|&nbsp;
-                    <span style="color:#81c784;">${totalNet.toFixed(2)} € net estimé</span>
-                </span>
-            </div>
-            <div style="margin-top:1rem; text-align:right;">
-                <button class="btn btn-danger btn-sm" onclick="supprimerJour('${date}')">
-                    🗑 Supprimer toute cette journée
-                </button>
-            </div>`;
-        container.innerHTML = html;
-    }
-
-    // ============================================================
-    //  RÉCAP MENSUEL
-    // ============================================================
-    function afficherRecap() {
-        const moisInput = document.getElementById('mois-recap').value;
-        if (!moisInput) return;
-
-        const datesDuMois = Object.keys(donnees).filter(d => d.startsWith(moisInput)).sort();
-        const tbody = document.getElementById('tbody-recap');
-
-        if (datesDuMois.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--gris-texte);">Aucune donnée pour ce mois.</td></tr>';
-            document.getElementById('total-heures').textContent = '0h';
-            document.getElementById('total-nuit').innerHTML = 'dont <span class="nuit-color">0,00 h</span> nuit';
-            document.getElementById('total-brut').textContent   = '0,00 €';
-            document.getElementById('total-net').textContent    = '0,00 €';
-            document.getElementById('total-jours').textContent  = '0';
-            return;
-        }
-
-        let totalHeuresMois = 0, totalNuitMois = 0, totalBrutMois = 0, totalNetMois = 0, totalJoursMois = 0;
-        let html = '';
-
-        datesDuMois.forEach(date => {
-            const plages = (donnees[date] && donnees[date].plages) ? donnees[date].plages : [];
-            if (plages.length === 0) return;
-
-            totalJoursMois++;
-            let heuresJour = 0, nuitJour = 0, pausesJour = 0, brutJour = 0, netJour = 0;
-            const plagesLignes = [];
-            const tauxLignes = [];
-
-            plages.forEach(p => {
-                const dec = calculerDecoupageHeures(p);
-                const taux = p.taux !== undefined ? p.taux : 14;
-                heuresJour += dec.total;
-                nuitJour   += dec.nuit;
-                if (p.pause) pausesJour++;
-                brutJour += calculerBrutPlage(p);
-                netJour  += calculerNetPlage(p);
-
-                const badgeJ1 = estPassageMinuit(p)
-                    ? ' <span class="badge-j1" title="Passage à minuit">+1j</span>'
-                    : '';
-                const badgeNuit = dec.nuit > 0
-                    ? ` <span class="badge-nuit" title="Heures majorées nuit +10 %">🌙${dec.nuit.toFixed(2).replace('.', ',')}h</span>`
-                    : '';
-                plagesLignes.push(`${p.debut}-${p.fin}${badgeJ1}${badgeNuit}`);
-                tauxLignes.push(formatTaux(taux));
-            });
-
-            totalHeuresMois += heuresJour;
-            totalNuitMois   += nuitJour;
-            totalBrutMois   += brutJour;
-            totalNetMois    += netJour;
-
-            html += `
-                <tr>
-                    <td>${formaterDate(date)}</td>
-                    <td class="ligne-plage">${plagesLignes.join('<br>')}</td>
-                    <td>${heuresJour.toFixed(2)} h</td>
-                    <td class="ligne-taux">${tauxLignes.join('<br>')}</td>
-                    <td class="montant-brut">${brutJour.toFixed(2)} €</td>
-                    <td>${pausesJour > 0 ? pausesJour : '—'}</td>
-                    <td class="montant-net">${netJour.toFixed(2)} €</td>
-                    <td style="text-align:center;">
-                        <button class="btn btn-danger btn-sm btn-icon"
-                                onclick="supprimerJour('${date}')"
-                                title="Supprimer cette journée">🗑</button>
-                    </td>
-                </tr>`;
-        });
-
-        html += `
-            <tr class="total-row">
-                <td><strong>Total</strong></td>
-                <td>—</td>
-                <td><strong>${totalHeuresMois.toFixed(2)} h</strong></td>
-                <td>—</td>
-                <td><strong>${totalBrutMois.toFixed(2)} €</strong></td>
-                <td>—</td>
-                <td><strong>${totalNetMois.toFixed(2)} €</strong></td>
-                <td></td>
-            </tr>`;
-
-        tbody.innerHTML = html;
-        document.getElementById('total-heures').textContent = totalHeuresMois.toFixed(2) + ' h';
-        document.getElementById('total-nuit').innerHTML =
-            `dont <span class="nuit-color">${totalNuitMois.toFixed(2).replace('.', ',')} h</span> nuit`;
-        document.getElementById('total-brut').textContent   = totalBrutMois.toFixed(2) + ' €';
-        document.getElementById('total-net').textContent    = totalNetMois.toFixed(2) + ' €';
-        document.getElementById('total-jours').textContent  = totalJoursMois;
-    }
-
-    // ============================================================
-    //  EXPORT / IMPORT / RESET
-    // ============================================================
-    function exporterJSON() {
-        const dataStr = JSON.stringify(donnees, null, 2);
-        const blob = new Blob([dataStr], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `horaires_extras_barriere_${new Date().toISOString().split('T')[0]}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-    }
-
-    function importerJSON(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            try {
-                const data = JSON.parse(e.target.result);
-                if (typeof data !== 'object' || data === null || Array.isArray(data))
-                    throw new Error('Format invalide : un objet JSON est attendu.');
-                for (const [date, valeur] of Object.entries(data)) {
-                    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`Date invalide : ${date}`);
-                    if (!valeur || !Array.isArray(valeur.plages)) throw new Error(`Structure invalide pour ${date}`);
-                }
-                migrerDonnees(data);
-                donnees = data;
-                sauvegarderDonnees();
-                initialiserDernierTaux();
-                chargerSaisiesDuJour();
-                afficherRecap();
-                alert('Données importées avec succès.');
-            } catch (err) {
-                alert('Erreur lors de l\'import : ' + err.message);
-            }
-        };
-        reader.readAsText(file);
-        event.target.value = '';
-    }
-
-    function viderDonnees() {
-        if (!confirm('Effacer TOUTES les données (récap + brouillon) ? Action irréversible.')) return;
-        donnees = {};
-        dernierTauxUtilise = TAUX_DEFAUT;
-        sauvegarderDonnees();
-        effacerBrouillon();
-        chargerSaisiesDuJour();
-        afficherRecap();
-        initialiserPlagesVides();
-        initialiserDateParDefaut();
-        alert('Toutes les données ont été effacées.');
-    }
-
-    // ============================================================
-    //  NAVIGATION
-    // ============================================================
-    function changerPage(page) {
-        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-        document.getElementById(`page-${page}`).classList.add('active');
-        document.getElementById(`nav-${page}`).classList.add('active');
-        if (page === 'recap') afficherRecap();
-    }
-
-    // ============================================================
-    //  UTILITAIRES
-    // ============================================================
-    function formaterDate(dateStr) {
-        const [a, m, j] = dateStr.split('-');
-        return `${j}/${m}/${a}`;
-    }
-
-    function formatTaux(t) {
-        return Number(t).toFixed(2).replace('.', ',') + ' €';
-    }
+function imprimer() { window.print(); }
 </script>
-
 </body>
 </html>
